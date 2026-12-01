@@ -64,8 +64,11 @@
 		     JavaSE-11, which causes PDE's BuildTimeSite resolver to fail with
 		     "Host plug-in JavaSE_0.0.0 has not been found" for every such bundle.
 		     The script is idempotent and skips patching if already done. -->
-		<exec executable="/bin/sh" failonerror="true">
-			<arg value="${project.root}/build/scripts/patch_osgi_ee_profiles.sh"/>
+		<condition property="python.exec" value="python3" else="python">
+			<os family="unix"/>
+		</condition>
+		<exec executable="${python.exec}" failonerror="true">
+			<arg value="${project.root}/build/scripts/patch_osgi_ee_profiles.py"/>
 			<arg value="${root.eclipse_runtime_src}/plugins"/>
 		</exec>
 

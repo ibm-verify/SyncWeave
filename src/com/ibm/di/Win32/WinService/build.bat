@@ -1,25 +1,44 @@
 @echo off
+rem =========================================================================
+rem  Builds the 64-bit Windows Service executable (ibmdiservice.exe)
+rem =========================================================================
 
-:: This BAT builds the service's executable.
-:: Procedure:	1. The environment is set with 'vcvarsall.bat';
-:: 			    2. The build is performed with 'nmake.exe'.
+setlocal EnableDelayedExpansion
 
-:: The location of the NMAKE command. Edit it according to your configuration.
-set NMAKE_LOCATION=C:\Program Files\Microsoft Visual Studio 9.0\VC\bin
+set USED_MAKEFILE=Makefile64
 
-:: The location of the VCVARSALL command. Edit it according to your configuration.
-set VCVARSALL_LOCATION=C:\Program Files\Microsoft Visual Studio 9.0\VC
+rem Check if nmake is already available in PATH
+where nmake >nul 2>&1
+if %ERRORLEVEL% equ 0 goto :do_build
 
-:: The environment parameter used. Either 'x86' (for 32-bit exe) or 'x86_amd64' (for 64-bit exe).
-set ENV_PARAM=x86
-::set ENV_PARAM=x86_amd64
+rem Attempt to locate vcvarsall.bat via vswhere
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if exist "%VSWHERE%" (
+    for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+        set "VS_DIR=%%I"
+    )
+)
 
-:: The makefile that will be used for building the ibmdiservice.exe.
-set USED_MAKEFILE=Makefile
-::set USED_MAKEFILE=Makefile64
+if defined VS_DIR (
+    if exist "%VS_DIR%\VC\Auxiliary\Build\vcvarsall.bat" (
+        call "%VS_DIR%\VC\Auxiliary\Build\vcvarsall.bat" x64
+        goto :do_build
+    )
+)
 
-:: Setup the environment. 
-call "%VCVARSALL_LOCATION%\vcvarsall.bat" %ENV_PARAM%
+rem Fallback to legacy Visual Studio paths if modern VS is not found
+if exist "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" (
+    call "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x64
+    goto :do_build
+)
+if exist "C:\Program Files\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" (
+    call "C:\Program Files\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86_amd64
+    goto :do_build
+)
 
-:: Build the DLL.
-"%NMAKE_LOCATION%\nmake.exe" /f %USED_MAKEFILE%
+echo [ERROR] MSVC C++ toolchain (nmake / cl.exe) could not be located.
+exit /b 1
+
+:do_build
+echo Building ibmdiservice.exe using %USED_MAKEFILE%...
+nmake /f %USED_MAKEFILE%

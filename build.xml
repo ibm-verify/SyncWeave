@@ -209,14 +209,14 @@
     <copy file="${ivy.lib.dir}/jakarta.xml.bind-api.jar" tofile="${ivy.lib.dir}/jakarta.xml.bind-api_2.3.3.jar"/>            
 
     <!-- We also need to massage the manifest file for the jackson-xc.jar file. -->
-    <exec executable="/bin/sh">
-      <arg value="${project.root}/build/scripts/update_manifest.sh"/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${project.root}/build/scripts/update_manifest.py"/>
       <arg value="${ivy.lib.dir}/jackson-xc.jar"/>
     </exec>
 
     <!-- Fix OSGi manifests for third-party JARs (Java 17 migration) -->
-    <exec executable="/bin/sh">
-      <arg value="${project.root}/build/scripts/fix_osgi_bundles.sh"/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${project.root}/build/scripts/fix_osgi_bundles.py"/>
       <arg value="${ivy.lib.dir}"/>
     </exec>
 
@@ -225,8 +225,8 @@
          XML files (axis2.xml, axis2_default.xml) still reference it, causing a
          ClassNotFoundException / DeploymentException on every Axis2 startup path
          that loads a default configuration context. -->
-    <exec executable="/bin/sh">
-      <arg value="${project.root}/build/scripts/patch_axis2_kernel.sh"/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${project.root}/build/scripts/patch_axis2_kernel.py"/>
       <arg value="${ivy.lib.dir}/axis-2/axis2-kernel.jar"/>
     </exec>
 
@@ -560,6 +560,20 @@
   </target>
 
 
+  <!-- Condition to detect Windows host platform -->
+  <condition property="isWindows">
+    <os family="windows"/>
+  </condition>
+
+  <!-- Compile Windows NT Service executable (ibmdiservice.exe) on Windows native hosts -->
+  <target name="compile-win32-service" if="isWindows" description="Compiles native Win32 ibmdiservice.exe using MSVC">
+    <echo message="Compiling Win32 ibmdiservice.exe using MSVC..."/>
+    <exec executable="cmd.exe" dir="${project.root}/src/com/ibm/di/Win32/WinService" failonerror="false">
+      <arg value="/c"/>
+      <arg value="build.bat"/>
+    </exec>
+  </target>
+
   <description>
     =========================================================================
        Target:  compile
@@ -569,7 +583,7 @@
   </description>
   <target name="compile"
           description="Perform compilation of build components."
-          depends="init, quick"/>
+          depends="init, compile-win32-service, quick"/>
 
 
   <target name="all" depends="compile" />

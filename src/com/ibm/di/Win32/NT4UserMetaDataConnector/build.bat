@@ -1,32 +1,44 @@
 @echo off
+rem =========================================================================
+rem  Builds the 64-bit Active Directory / NT4 Metadata Connector DLL
+rem =========================================================================
 
-:: This BAT builds the needed DLL.
-:: Procedure:	1. the environment is set with 'vcvarsall.bat';
-:: 			2. the build is performed with 'nmake.exe'.
-:: By default a 32-bit dll is created. In order to build a 64-bit dll you need to:
-::			1. Modify the ENV_PARAM;
-::			2. Modify the USED_MAKEFILE.
+setlocal EnableDelayedExpansion
 
-:: The location of adks on your machine. Edit it according to your configuration.
-set ADKS_ROOT="D:\CMVC\adks"
+set USED_MAKEFILE=Makefile64
 
-:: The location of the NMAKE command. Edit it according to your configuration.
-set NMAKE_LOCATION=C:\Program Files\Microsoft Visual Studio 9.0\VC\bin
+rem Check if nmake is already available in PATH
+where nmake >nul 2>&1
+if %ERRORLEVEL% equ 0 goto :do_build
 
-:: The location of the VCVARSALL command. Edit it according to your configuration.
-set VCVARSALL_LOCATION=C:\Program Files\Microsoft Visual Studio 9.0\VC
+rem Attempt to locate vcvarsall.bat via vswhere
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if exist "%VSWHERE%" (
+    for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
+        set "VS_DIR=%%I"
+    )
+)
 
-:: The environment parameter used. Either 'x86' (for 32-bit dll) or 'x86_amd64' (for 64-bit dll).
-set ENV_PARAM=x86
-::set ENV_PARAM=x86_amd64
+if defined VS_DIR (
+    if exist "%VS_DIR%\VC\Auxiliary\Build\vcvarsall.bat" (
+        call "%VS_DIR%\VC\Auxiliary\Build\vcvarsall.bat" x64
+        goto :do_build
+    )
+)
 
-:: The makefile that will be used for building the dll. Use 'Makefile' for 32-bit dll or 'Makefile64' for 64-bit.
-set USED_MAKEFILE=Makefile
-::set USED_MAKEFILE=Makefile64
+rem Fallback paths
+if exist "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" (
+    call "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x64
+    goto :do_build
+)
+if exist "C:\Program Files\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" (
+    call "C:\Program Files\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86_amd64
+    goto :do_build
+)
 
+echo [ERROR] MSVC C++ toolchain (nmake / cl.exe) could not be located.
+exit /b 1
 
-:: Setup the environment. 
-call "%VCVARSALL_LOCATION%\vcvarsall.bat" %ENV_PARAM%
-
-:: Build the DLL.
-"%NMAKE_LOCATION%\nmake.exe" /f %USED_MAKEFILE%
+:do_build
+echo Building NT4UserMetaDataConnector DLL using %USED_MAKEFILE%...
+nmake /f %USED_MAKEFILE%
