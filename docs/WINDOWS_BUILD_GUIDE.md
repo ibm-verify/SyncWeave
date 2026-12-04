@@ -128,7 +128,43 @@ The same works in `NT4UserMetaDataConnector` and `DominoChangeDetectionConnector
 
 ---
 
-## 6. Running Unit & Verification Tests
+## 6. Optional: Build in Windows Sandbox (`launchSandbox.ps1`)
+
+`launchSandbox.ps1` opens a throwaway Windows Sandbox with this checkout in it, so you can try the build on a clean Windows without changing your own machine. It is optional; nothing else in the build uses it.
+
+**Host requirements**
+- Windows 10 or 11 Pro, Enterprise or Education, with virtualization turned on in the firmware (BIOS/UEFI).
+- The Windows Sandbox feature, enabled once in an Administrator PowerShell, then restart:
+  ```powershell
+  Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All
+  ```
+- Enough free memory for the sandbox (8 GB by default, change with `-MemoryMB`).
+
+**Tools in the sandbox.** The sandbox starts empty every time: no JDK, Ant, Python or MSVC. Either:
+- `-ToolsPath D:\portable-tools`: a folder with unpacked JDK, Apache Ant and Python (the script looks for `bin\javac.exe`, `bin\ant.bat` and `python.exe` in its subfolders), mapped read-only to `C:\Tools`; or
+- `-InstallTools`: installs Temurin JDK 21, Ant and Python with `winget` inside the sandbox (needs network). Add `-InstallMsvc` for the VS 2022 C++ Build Tools, which takes a long time. If `winget` is not available in the sandbox, the setup window says so; use `-ToolsPath` instead.
+
+```powershell
+# From the repository root on the host
+.\launchSandbox.ps1 -InstallTools
+.\launchSandbox.ps1 -ToolsPath D:\portable-tools -NotesSdkPath D:\notesapi
+```
+
+When it is ready, a PowerShell window opens inside the sandbox in the checkout with `setup_env.ps1` loaded and Ivy put on Ant's classpath. Run `ant resolve rename_jars` and `ant package` there; without MSVC, use `-Dskip.win32.native=true` for `ant compile`. The setup log is `C:\sandbox-setup.log` inside the sandbox.
+
+| Option | Effect |
+| :--- | :--- |
+| (default) | Checkout mapped read-write to `C:\SyncWeave`, so build output lands in your checkout on the host |
+| `-CopyRepo` | Checkout mapped read-only and copied (without `.git`) to `C:\build\SyncWeave`; output is lost when the sandbox closes |
+| `-NotesSdkPath` | Maps the Notes C API SDK read-only to `C:\NotesSDK` and sets `NOTES_SDK_HOME` |
+| `-NoNetwork` | Turns off networking (then `ant resolve` and `-InstallTools` cannot work) |
+| `-ConfigOnly` | Only writes the `.wsb` file and prints its path |
+
+On many Windows versions only one sandbox can run at a time, and everything inside it is discarded when you close it.
+
+---
+
+## 7. Running Unit & Verification Tests
 
 ### Unit Tests
 ```cmd
@@ -144,7 +180,7 @@ runcvt.bat
 
 ---
 
-## 7. Troubleshooting Common Windows Build Issues
+## 8. Troubleshooting Common Windows Build Issues
 
 ### 1. `JAVA_HOME is not defined correctly`
 - Verify that `JAVA_HOME` points to a full JDK containing `bin\javac.exe`, not a JRE.
