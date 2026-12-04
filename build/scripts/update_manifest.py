@@ -71,10 +71,12 @@ def update_manifest(jar_path):
     os.close(tmp_fd)
 
     with zipfile.ZipFile(jar_path, 'r') as zin, zipfile.ZipFile(tmp_jar, 'w', compression=zipfile.ZIP_DEFLATED) as zout:
-        for item in zin.infolist():
-            if item.filename != "META-INF/MANIFEST.MF":
-                zout.writestr(item, zin.read(item.filename))
+        # Manifest must be the first entry (after META-INF/) so JarInputStream can see it
+        zout.writestr("META-INF/", b"")
         zout.writestr("META-INF/MANIFEST.MF", new_manifest_text.encode("utf-8"))
+        for item in zin.infolist():
+            if item.filename not in ("META-INF/", "META-INF/MANIFEST.MF"):
+                zout.writestr(item, zin.read(item.filename))
 
     shutil.move(tmp_jar, jar_path)
     print(f"  -> Successfully updated manifest for {os.path.basename(jar_path)}")

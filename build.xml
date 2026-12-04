@@ -208,11 +208,6 @@
     <copy file="${ivy.lib.dir}/jakarta.validation-api.jar" tofile="${ivy.lib.dir}/jakarta.validation.jakarta.validation-api_2.0.2.jar"/>            
     <copy file="${ivy.lib.dir}/jakarta.xml.bind-api.jar" tofile="${ivy.lib.dir}/jakarta.xml.bind-api_2.3.3.jar"/>            
 
-    <!-- We also need to massage the manifest file for the jackson-xc.jar file. -->
-    <exec executable="${python.exec}" failonerror="true">
-      <arg value="${project.root}/build/scripts/update_manifest.py"/>
-      <arg value="${ivy.lib.dir}/jackson-xc.jar"/>
-    </exec>
 
     <!-- Fix OSGi manifests for third-party JARs (Java 17 migration) -->
     <exec executable="${python.exec}" failonerror="true">
