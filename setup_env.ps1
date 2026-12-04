@@ -98,6 +98,18 @@ if (Test-Path $vswhere) {
     }
 }
 
+# 5. Notes C API SDK (optional, only for domchdet.dll; see docs\WINDOWS_BUILD_GUIDE.md)
+if ($env:NOTES_SDK_HOME -or $env:NOTES_SDK_INCLUDE) {
+    $notesInc = if ($env:NOTES_SDK_INCLUDE) { $env:NOTES_SDK_INCLUDE } else { "$env:NOTES_SDK_HOME\include" }
+    if (Test-Path "$notesInc\global.h") {
+        Write-Host "[OK] Notes SDK : $notesInc" -ForegroundColor Green
+    } else {
+        Write-Host "[WARN] Notes SDK set, but global.h is not in $notesInc" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "[INFO] Notes SDK : not set (only needed to rebuild domchdet.dll)" -ForegroundColor Gray
+}
+
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "Environment configured. Run 'ant -f build.xml' to build." -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan

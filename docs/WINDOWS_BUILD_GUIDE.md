@@ -76,7 +76,7 @@ ant package
 - `export/ce_eclipse/` — Configuration Editor platform zips (e.g. `eclipsece-win32.win32.x86_64.zip`)
 
 ### Step 3: Full Release Build (`ant images`)
-Compiles Java, builds Windows Service binaries, generates Javadocs, and creates distributable ZIP packages in `ship/`:
+Compiles Java, generates Javadocs, and creates distributable ZIP packages in `ship/`. It packages the native binaries that are in the tree; to rebuild those first, see section 5:
 ```cmd
 ant images
 ```
@@ -89,13 +89,42 @@ ant images
 
 ## 5. Compiling Win32 Native Components (C/C++)
 
-To compile or rebuild the 64-bit Windows Service executable (`ibmdiservice.exe`) and Win32 connectors:
+The native parts need the Visual Studio 2022 Build Tools from step 1. Each `build.bat` sets up a **64-bit** MSVC environment by itself (through `src\com\ibm\di\Win32\msvc_x64_env.bat`), unless the shell already is one, such as an "x64 Native Tools Command Prompt". A 32-bit prompt is switched to x64, because its x86 tools cannot link the `/MACHINE:X64` builds. Every `build.bat` exits non-zero when anything fails.
+
+| Component | Built by | Output | Needs |
+| :--- | :--- | :--- | :--- |
+| Windows Service `ibmdiservice.exe` | `ant compile` (target `compile-win32-service`) | `src\com\ibm\di\Win32\WinService\bin64\` | MSVC |
+| Windows Users and Groups connector `WindowsUsers.dll` | `ant compile-win32-connectors` (optional) | copied to `lib\64\` | MSVC, `JAVA_HOME` |
+| Domino Change Detection connector `domchdet.dll` | `ant compile-win32-connectors` (optional) | copied to `lib\64\` | MSVC, `JAVA_HOME`, Notes C API SDK |
+
+- `ant compile` fails if `ibmdiservice.exe` does not build. To build without MSVC, pass `-Dskip.win32.native=true`; the committed `bin64\ibmdiservice.exe` is then kept and packaged.
+- `ant package` and `ant images` do not compile native code. They package the `ibmdiservice.exe` in `WinService\bin64` and the DLLs in `lib\64`, which are committed prebuilt binaries unless you rebuilt them.
+- `ant compile-win32-connectors` overwrites the prebuilt DLLs in `lib\64`, so `git status` shows them as changed afterwards.
+- The JNI headers come from `%JAVA_HOME%\include` and `%JAVA_HOME%\include\win32` (any current JDK). Set `JNI_INCLUDE` to use another folder that holds `jni.h`.
+
+### Notes C API SDK (only for `domchdet.dll`)
+
+The HCL (formerly IBM) Notes/Domino C API SDK, release 8.5 or later, is not in this repository. Download it from HCL and tell the build where it is with either:
+
+| Variable | Meaning |
+| :--- | :--- |
+| `NOTES_SDK_HOME` | SDK root. Must hold `include\global.h`, and the 64-bit `notes.lib` in `lib\mswin64`, `lib\64` or `lib` |
+| `NOTES_SDK_INCLUDE` and `NOTES_SDK_LIB` | The folder with `global.h` and the folder with the 64-bit `notes.lib`, if your layout differs |
+
+```powershell
+$env:NOTES_SDK_HOME = "C:\notesapi"
+ant compile-win32-connectors
+```
+
+Without any of these, `ant compile-win32-connectors` builds `WindowsUsers.dll`, skips `domchdet.dll` with a warning and keeps the prebuilt one. If a variable is set but points to the wrong place, the build stops and names the missing file. For compatibility, `%ADKS_ROOT%\ibm\notes\8.5` is used when only `ADKS_ROOT` is set.
+
+### Building one component by hand
 
 ```cmd
 cd src\com\ibm\di\Win32\WinService
 build.bat
 ```
-Output executable: `src\com\ibm\di\Win32\WinService\bin64\ibmdiservice.exe`
+The same works in `NT4UserMetaDataConnector` and `DominoChangeDetectionConnector`; their output stays in that folder's `bin64\` (nothing is copied to `lib\64`).
 
 ---
 
@@ -127,4 +156,11 @@ runcvt.bat
 - Ensure all paths in custom properties use semicolons (`;`) or Ant `<path>` structures. All core files (`rules_mk/tools_setup.xml`) have been migrated to `${path.separator}`.
 
 ### 4. MSVC Compiler / NMake not found
-- Run the build from a "x64 Native Tools Command Prompt for VS 2022" or ensure `setup_env.ps1` successfully locates `vcvarsall.bat`.
+- Install the Visual Studio 2022 Build Tools with the C++ workload (step 1). The `build.bat` scripts find them with `vswhere`, or use the `vcvarsall.bat` that `setup_env.ps1` stores in `VCVARSALL_BAT`. You can also run the build from an "x64 Native Tools Command Prompt for VS 2022".
+- To build without MSVC, pass `-Dskip.win32.native=true` to Ant.
+
+### 5. `LNK1112: module machine type 'x64' conflicts with target machine type 'x86'`
+- The 32-bit MSVC tools were used. Current `build.bat` scripts switch to x64 by themselves; if you call `nmake` directly, use an "x64 Native Tools Command Prompt".
+
+### 6. `Notes C API SDK` errors when building `domchdet.dll`
+- Set `NOTES_SDK_HOME` (or `NOTES_SDK_INCLUDE` and `NOTES_SDK_LIB`) as described in section 5. `notes.lib` must be the 64-bit one.

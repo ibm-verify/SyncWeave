@@ -1,3 +1,9 @@
+NOTE (native Windows build): build.bat now builds the 64-bit DLL with MSVC.
+It takes the JNI headers from %JAVA_HOME%\include (or JNI_INCLUDE) and the
+Notes C API SDK from NOTES_SDK_HOME (or NOTES_SDK_INCLUDE and NOTES_SDK_LIB).
+The adks paths listed below are from the old IBM build and are not needed.
+See docs/WINDOWS_BUILD_GUIDE.md, section 5.
+
 HOW TO BUILD:
 Use BAT file 'build.bat' to create the domchdet.dll. By default this script builds a 32-bit dll, so you 
 will need to edit it in order to build a 64-bit dll.

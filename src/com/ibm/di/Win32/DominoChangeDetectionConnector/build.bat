@@ -1,44 +1,64 @@
 @echo off
 rem =========================================================================
-rem  Builds the 64-bit Domino Change Detection Connector DLL
+rem  Builds the 64-bit Domino Change Detection connector DLL (domchdet.dll).
+rem  Output: bin64\domchdet.dll
+rem
+rem  Needs a 64-bit MSVC toolchain, a JDK (see jni_include.bat) and the
+rem  HCL/IBM Notes C API SDK (8.5 or later), which is not in this repository.
+rem  Point to the SDK with either:
+rem    NOTES_SDK_HOME     SDK root, holding include\global.h and the 64-bit
+rem                       notes.lib in lib\mswin64, lib\64 or lib
+rem  or both of:
+rem    NOTES_SDK_INCLUDE  folder holding global.h
+rem    NOTES_SDK_LIB      folder holding the 64-bit notes.lib
+rem  If none is set but ADKS_ROOT is, %ADKS_ROOT%\ibm\notes\8.5 is used, as
+rem  the old IBM build did.
 rem =========================================================================
 
-setlocal EnableDelayedExpansion
+setlocal
+cd /d "%~dp0"
 
-set USED_MAKEFILE=Makefile64
+if not defined NOTES_SDK_HOME if defined ADKS_ROOT set "NOTES_SDK_HOME=%ADKS_ROOT%\ibm\notes\8.5"
 
-rem Check if nmake is already available in PATH
-where nmake >nul 2>&1
-if %ERRORLEVEL% equ 0 goto :do_build
+if not defined NOTES_SDK_INCLUDE if defined NOTES_SDK_HOME set "NOTES_SDK_INCLUDE=%NOTES_SDK_HOME%\include"
 
-rem Attempt to locate vcvarsall.bat via vswhere
-set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-if exist "%VSWHERE%" (
-    for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do (
-        set "VS_DIR=%%I"
+if not defined NOTES_SDK_LIB if defined NOTES_SDK_HOME (
+    if exist "%NOTES_SDK_HOME%\lib\mswin64\notes.lib" (
+        set "NOTES_SDK_LIB=%NOTES_SDK_HOME%\lib\mswin64"
+    ) else if exist "%NOTES_SDK_HOME%\lib\64\notes.lib" (
+        set "NOTES_SDK_LIB=%NOTES_SDK_HOME%\lib\64"
+    ) else (
+        set "NOTES_SDK_LIB=%NOTES_SDK_HOME%\lib"
     )
 )
 
-if defined VS_DIR (
-    if exist "%VS_DIR%\VC\Auxiliary\Build\vcvarsall.bat" (
-        call "%VS_DIR%\VC\Auxiliary\Build\vcvarsall.bat" x64
-        goto :do_build
-    )
+if not defined NOTES_SDK_INCLUDE goto :no_sdk
+if not defined NOTES_SDK_LIB goto :no_sdk
+if not exist "%NOTES_SDK_INCLUDE%\global.h" (
+    echo [ERROR] Notes C API SDK header not found: "%NOTES_SDK_INCLUDE%\global.h"
+    echo         Fix NOTES_SDK_HOME or NOTES_SDK_INCLUDE.
+    exit /b 1
+)
+if not exist "%NOTES_SDK_LIB%\notes.lib" (
+    echo [ERROR] Notes C API SDK library not found: "%NOTES_SDK_LIB%\notes.lib"
+    echo         Fix NOTES_SDK_HOME or NOTES_SDK_LIB. It must be the 64-bit notes.lib.
+    exit /b 1
 )
 
-rem Fallback paths
-if exist "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" (
-    call "C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Auxiliary\Build\vcvarsall.bat" x64
-    goto :do_build
-)
-if exist "C:\Program Files\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" (
-    call "C:\Program Files\Microsoft Visual Studio 9.0\VC\vcvarsall.bat" x86_amd64
-    goto :do_build
-)
+call "%~dp0..\jni_include.bat" || exit /b 1
+call "%~dp0..\msvc_x64_env.bat" || exit /b 1
 
-echo [ERROR] MSVC C++ toolchain (nmake / cl.exe) could not be located.
-exit /b 1
+echo Notes C API SDK: include "%NOTES_SDK_INCLUDE%", lib "%NOTES_SDK_LIB%"
+echo Building domchdet.dll using Makefile64...
+nmake /nologo /f Makefile64 "JNI_INCLUDE=%JNI_INCLUDE%" "NOTES_SDK_INCLUDE=%NOTES_SDK_INCLUDE%" "NOTES_SDK_LIB=%NOTES_SDK_LIB%"
+if errorlevel 1 (
+    echo [ERROR] domchdet.dll build failed.
+    exit /b 1
+)
+exit /b 0
 
-:do_build
-echo Building DominoChangeDetection DLL using %USED_MAKEFILE%...
-nmake /f %USED_MAKEFILE%
+:no_sdk
+echo [ERROR] The Notes C API SDK is needed to build domchdet.dll and is not in this
+echo         repository. Set NOTES_SDK_HOME to the SDK root, or set NOTES_SDK_INCLUDE
+echo         and NOTES_SDK_LIB. See docs\WINDOWS_BUILD_GUIDE.md.
+exit /b 2

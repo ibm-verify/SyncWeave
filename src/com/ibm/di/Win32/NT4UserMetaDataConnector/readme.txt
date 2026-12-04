@@ -1,3 +1,8 @@
+NOTE (native Windows build): build.bat now builds the 64-bit DLL with MSVC.
+It takes the JNI headers from %JAVA_HOME%\include (or JNI_INCLUDE).
+The adks paths listed below are from the old IBM build and are not needed.
+See docs/WINDOWS_BUILD_GUIDE.md, section 5.
+
 HOW TO BUILD:
 Use BAT file 'build.bat' to create the WindowsUsers.dll. By default this script builds a 32-bit dll, so you 
 will need to edit it, to build a 64-bit dll.
