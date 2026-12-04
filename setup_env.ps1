@@ -1,9 +1,8 @@
 #
 # SyncWeave Native Windows Build Environment Initializer (PowerShell)
 # Usage: . .\setup_env.ps1
+# Works in Windows PowerShell 5.1 and PowerShell 7+.
 #
-
-$ErrorActionPreference = "Stop"
 
 $workspaceRoot = (Get-Item $PSScriptRoot).FullName
 $env:SYNC_HOME = $workspaceRoot
@@ -40,7 +39,8 @@ if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\javac.exe" -Erro
 
 if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) {
     $env:Path = "$env:JAVA_HOME\bin;" + $env:Path
-    $javaVer = & "$env:JAVA_HOME\bin\java.exe" -version 2>&1 | Select-Object -First 1
+    # java -version writes to stderr; in Windows PowerShell 5.1 that becomes an ErrorRecord, so take its text
+    $javaVer = "$(& "$env:JAVA_HOME\bin\java.exe" -version 2>&1 | Select-Object -First 1)"
     Write-Host "[OK] JAVA_HOME : $env:JAVA_HOME ($javaVer)" -ForegroundColor Green
 } else {
     Write-Host "[WARN] JAVA_HOME is not set to a valid JDK with javac.exe." -ForegroundColor Yellow

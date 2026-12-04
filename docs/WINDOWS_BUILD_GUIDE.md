@@ -29,17 +29,10 @@ winget install Git.Git
 
 ## 2. Environment Configuration
 
-### Option A: PowerShell (Recommended)
-Dot-source the provided environment script in your PowerShell session:
+Dot-source the provided environment script in a PowerShell session (Windows PowerShell 5.1 or PowerShell 7+):
 ```powershell
 cd C:\path\to\SyncWeave
 . .\setup_env.ps1
-```
-
-### Option B: Command Prompt (CMD)
-```cmd
-cd C:\path\to\SyncWeave
-call setup_env.bat
 ```
 
 ### Required Environment Variables
@@ -134,4 +127,4 @@ runcvt.bat
 - Ensure all paths in custom properties use semicolons (`;`) or Ant `<path>` structures. All core files (`rules_mk/tools_setup.xml`) have been migrated to `${path.separator}`.
 
 ### 4. MSVC Compiler / NMake not found
-- Run the build from a "x64 Native Tools Command Prompt for VS 2022" or ensure `setup_env.bat` / `setup_env.ps1` successfully locates `vcvarsall.bat`.
+- Run the build from a "x64 Native Tools Command Prompt for VS 2022" or ensure `setup_env.ps1` successfully locates `vcvarsall.bat`.
