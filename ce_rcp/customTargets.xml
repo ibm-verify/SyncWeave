@@ -200,69 +200,26 @@
               to fix this problem we massage the generated XML file.
              -->
 
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|dir=\(.*org.junit_4.13.2.v20240929-1000.*\)|file=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.linux.gtk.x86_64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|prefix=\(.*org.junit_4.13.2.v20240929-1000.*\)|fullpath=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.linux.gtk.x86_64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|org.junit_4.13.2.v20240929-1000&quot;|org.junit_4.13.2.v20240929-1000.jar&quot;|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.linux.gtk.x86_64.xml"/>
-            </exec>
-
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|dir=\(.*org.junit_4.13.2.v20240929-1000.*\)|file=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.win32.win32.x86_64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|prefix=\(.*org.junit_4.13.2.v20240929-1000.*\)|fullpath=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.win32.win32.x86_64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|org.junit_4.13.2.v20240929-1000&quot;|org.junit_4.13.2.v20240929-1000.jar&quot;|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.win32.win32.x86_64.xml"/>
-            </exec>
-
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|dir=\(.*org.junit_4.13.2.v20240929-1000.*\)|file=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.macosx.cocoa.x86_64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|prefix=\(.*org.junit_4.13.2.v20240929-1000.*\)|fullpath=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.macosx.cocoa.x86_64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|org.junit_4.13.2.v20240929-1000&quot;|org.junit_4.13.2.v20240929-1000.jar&quot;|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.macosx.cocoa.x86_64.xml"/>
-            </exec>
-
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|dir=\(.*org.junit_4.13.2.v20240929-1000.*\)|file=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.macosx.cocoa.aarch64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|prefix=\(.*org.junit_4.13.2.v20240929-1000.*\)|fullpath=\1|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.macosx.cocoa.aarch64.xml"/>
-            </exec>
-            <exec executable="sed" failonerror="false">
-                <arg value="-i"/>
-                <arg value="s|org.junit_4.13.2.v20240929-1000&quot;|org.junit_4.13.2.v20240929-1000.jar&quot;|g"/>
-                <arg value="${buildDirectory}/package.org.eclipse.pde.build.container.feature.macosx.cocoa.aarch64.xml"/>
-            </exec>
+            <!-- Ant's own <replaceregexp> instead of "sed -i", so this also works on
+                 Windows. byline + flags="g" matches sed's per-line s|...|...|g, and a
+                 package file that was not generated is skipped, as before. -->
+            <property name="ce_rcp.junit.package.files"
+                      value="package.org.eclipse.pde.build.container.feature.linux.gtk.x86_64.xml,package.org.eclipse.pde.build.container.feature.win32.win32.x86_64.xml,package.org.eclipse.pde.build.container.feature.macosx.cocoa.x86_64.xml,package.org.eclipse.pde.build.container.feature.macosx.cocoa.aarch64.xml"/>
+            <replaceregexp byline="true" flags="g" encoding="UTF-8">
+                <regexp pattern="dir=(.*org.junit_4.13.2.v20240929-1000.*)"/>
+                <substitution expression="file=\1"/>
+                <fileset dir="${buildDirectory}" includes="${ce_rcp.junit.package.files}"/>
+            </replaceregexp>
+            <replaceregexp byline="true" flags="g" encoding="UTF-8">
+                <regexp pattern="prefix=(.*org.junit_4.13.2.v20240929-1000.*)"/>
+                <substitution expression="fullpath=\1"/>
+                <fileset dir="${buildDirectory}" includes="${ce_rcp.junit.package.files}"/>
+            </replaceregexp>
+            <replaceregexp byline="true" flags="g" encoding="UTF-8">
+                <regexp pattern="org.junit_4.13.2.v20240929-1000&quot;"/>
+                <substitution expression="org.junit_4.13.2.v20240929-1000.jar&quot;"/>
+                <fileset dir="${buildDirectory}" includes="${ce_rcp.junit.package.files}"/>
+            </replaceregexp>
 
 	</target>
 
