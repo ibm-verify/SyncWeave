@@ -1,4 +1,4 @@
-# SyncWeave — Native Windows Build & Development Guide
+# SyncWeave - Native Windows Build & Development Guide
 
 This guide describes how to set up a native Windows development environment and build SyncWeave directly on Windows using PowerShell or Command Prompt, without requiring WSL, Docker, or Cygwin.
 
@@ -6,22 +6,30 @@ This guide describes how to set up a native Windows development environment and 
 
 ## 1. Prerequisites & Tool Installation
 
-Install the required tools using `winget` in an Administrator PowerShell terminal:
+To build without installing anything on your computer, use Windows Sandbox instead (section 6).
+
+**JDK and installer JREs.** From the repository root, run:
 
 ```powershell
-# 1. Java 21 (or Java 11) JDK
-winget install EclipseAdoptium.Temurin.21.JDK
+.\setup-jdk.ps1
+```
 
-# 2. Apache Ant (1.10.15+)
+This downloads the IBM Semeru 21 JDK and unpacks it into `adks\ibm\jdk\windows-x64`. It also saves the six JREs that `ant images` bundles into the install packages in `adks\ibm\jre`. Each file is checked against its published SHA-256, and both folders are ignored by git. Nothing is installed. An installed JDK 21 (Temurin, Semeru, Oracle) also works for compiling, but `ant images` still needs the JREs from `setup-jdk.ps1`.
+
+**Other tools.** Install these with `winget` in an Administrator PowerShell terminal, or any other way:
+
+```powershell
+# Apache Ant (1.10.15+)
 winget install Apache.Ant
 
-# 3. Python 3.9+
+# Python 3.9+, then lxml for the TMS XML to .properties conversion
 winget install Python.Python.3.11
+python -m pip install lxml
 
-# 4. Visual Studio 2022 Build Tools (Required for Win32 native C/C++ service/connectors)
+# Visual Studio 2022 Build Tools (only to rebuild the Win32 native service and connectors; see section 5)
 winget install Microsoft.VisualStudio.2022.BuildTools --override "--passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
 
-# 5. Git for Windows
+# Git for Windows
 winget install Git.Git
 ```
 
@@ -29,61 +37,77 @@ winget install Git.Git
 
 ## 2. Environment Configuration
 
-Dot-source the provided environment script in a PowerShell session (Windows PowerShell 5.1 or PowerShell 7+):
+Dot-source the environment script in each new PowerShell session (Windows PowerShell 5.1 or PowerShell 7+). Without the leading `. ` its settings are lost when it ends:
 ```powershell
 cd C:\path\to\SyncWeave
 . .\setup_env.ps1
 ```
 
-### Required Environment Variables
+If Windows refuses to run scripts, allow local scripts for your account once:
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
-| Variable | Recommended Value / Description |
+The script sets up the session and reports `[OK]`, `[WARN]` or `[INFO]` for each tool:
+
+| Item | What `setup_env.ps1` does |
 | :--- | :--- |
-| `JAVA_HOME` | Path to JDK (e.g., `C:\Program Files\Eclipse Adoptium\jdk-21.0.x-hotspot`) |
-| `ANT_HOME` | Path to Apache Ant (e.g., `C:\Program Files\apache-ant-1.10.17`) |
-| `TOOLS_HOME` | Path to SyncWeave tools (automatically set to `%SYNC_HOME%\tools`) |
-| `PATH` | Must include `%JAVA_HOME%\bin`, `%ANT_HOME%\bin`, and `python` |
+| JDK | Keeps `JAVA_HOME` if it points to a JDK; otherwise looks in `adks\ibm\jdk\windows-x64` (from `setup-jdk.ps1`), then under Program Files (Adoptium, Semeru, Java). Puts its `bin` first on `PATH` |
+| Installer JREs | Counts the JREs in `adks\ibm\jre`; `ant images` needs all six |
+| Ant | Keeps `ANT_HOME` if valid; otherwise looks in `ant\apache-ant-*`, `C:\Program Files\apache-ant-*`, `C:\apache-ant-*` and `C:\tools\apache-ant-*`, then `PATH` |
+| Ivy | Adds `-lib ivy\ivy.jar` to `ANT_ARGS`, unless `ivy.jar` is already in `ANT_HOME\lib` |
+| Python | Runs each `python.exe` on `PATH` and uses the first working Python 3, including the Microsoft Store Python (but not the "Python was not found" stub). Checks that `lxml` imports |
+| MSVC | Finds the VS 2022 C++ tools with `vswhere` and sets `VCVARSALL_BAT`; if there are none, it tells you to add `-Dskip.win32.native=true` |
+| Notes SDK | Checks `NOTES_SDK_HOME` / `NOTES_SDK_INCLUDE` if set (only for `domchdet.dll`) |
+| Other | Sets `SYNC_HOME` to the checkout and `TOOLS_HOME` to its `tools` folder |
 
 ---
 
-## 3. One-Time Setup: Apache Ivy
+## 3. Apache Ivy
 
-Ivy must be placed in Ant's `lib` folder so Ant's system classloader can resolve dependencies:
+Ivy must be on Ant's own classpath. `setup_env.ps1` does that with `ANT_ARGS`, so there is nothing to do. If you run Ant without `setup_env.ps1`, either set it yourself or copy the jar into the Ant installation:
 
 ```powershell
-Copy-Item .\ivy\ivy.jar "$env:ANT_HOME\lib\ivy.jar" -Force
+$env:ANT_ARGS = '-lib "' + (Resolve-Path .\ivy\ivy.jar) + '"'
 ```
 
 ---
 
 ## 4. Building the Project
 
+Run these in the PowerShell session where you loaded `setup_env.ps1`. Without the VS 2022 C++ tools, add `"-Dskip.win32.native=true"` to each `ant` command (in quotes, because PowerShell splits `-D…=…` otherwise). The prebuilt native files are then packaged (see section 5).
+
 ### Step 1: Resolve Dependencies
 Download third-party JARs into `lib/ivy/`:
-```cmd
+```powershell
 ant resolve rename_jars
 ```
 
 ### Step 2: Developer Build (`ant package`)
 Compiles all Java code, OSGi bundles, and generates the Eclipse Configuration Editor (CE) RCP archives:
-```cmd
+```powershell
 ant package
 ```
 
 **Key Outputs from `ant package`:**
-- `export/jars/` — Core server and connector JARs (`miserver.jar`, `diserverapi.jar`, etc.)
-- `export/osgi/embedded/` — OSGi plugin bundles
-- `export/ce_eclipse/` — Configuration Editor platform zips (e.g. `eclipsece-win32.win32.x86_64.zip`)
+- `export/jars/` - Core server and connector JARs (`miserver.jar`, `diserverapi.jar`, etc.)
+- `export/osgi/embedded/` - OSGi plugin bundles
+- `export/ce_eclipse/` - Configuration Editor platform zips (e.g. `eclipsece-win32.win32.x86_64.zip`)
 
 ### Step 3: Full Release Build (`ant images`)
-Compiles Java, generates Javadocs, and creates distributable ZIP packages in `ship/`. It packages the native binaries that are in the tree; to rebuild those first, see section 5:
-```cmd
-ant images
+Compiles Java, generates Javadocs, and creates the distributable bundles and the install packages for every platform in `ship/`. It needs the six JREs from `setup-jdk.ps1` in `adks\ibm\jre`. It packages the native binaries that are in the tree; to rebuild those first, see section 5:
+```powershell
+ant resolve rename_jars images
 ```
 
 **Key Outputs from `ant images`:**
-- `ship/zip_bundles/` — Distributable archives (`TDI_BaseWin.zip`, `TDI_ServerWinX86_64.zip`, `TDI_CEWin.zip`, etc.)
-- `ship/install/` — Windows installer scripts (`install.bat`, `install_ce.vbs`)
+- `ship/zip_bundles/` - Distributable archives (`TDI_BaseWin.zip`, `TDI_ServerWinX86_64.zip`, `TDI_CEWin.zip`, etc.)
+- `ship/install/` - Install packages: `SyncWeave-<version>-win32-x86_64.zip` and `.tgz` files for Linux x86_64, Linux s390x, AIX ppc64 and macOS x86_64 / aarch64, each with its install scripts and JRE
+
+**Files the build rewrites.** A build in your checkout rewrites a few committed files: the jars in `lib/ivy` (`rename_jars`), `examples/MSOutlook/MSOutlookConnector.jar`, and a `build.xml` under `tools/eclipse/eclipse_runtime` (PDE). Don't commit them; put them back with:
+```powershell
+git restore lib/ivy examples/MSOutlook/MSOutlookConnector.jar tools/eclipse
+```
 
 ---
 
