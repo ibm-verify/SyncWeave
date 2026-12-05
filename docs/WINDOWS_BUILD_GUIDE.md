@@ -140,22 +140,30 @@ The same works in `NT4UserMetaDataConnector` and `DominoChangeDetectionConnector
   ```
 - Enough free memory for the sandbox (8 GB by default, change with `-MemoryMB`).
 
-**Tools in the sandbox.** The sandbox starts empty every time: no JDK, Ant, Python or MSVC. Either:
-- `-ToolsPath D:\portable-tools`: a folder with unpacked JDK, Apache Ant and Python (the script looks for `bin\javac.exe`, `bin\ant.bat` and `python.exe` in its subfolders), mapped read-only to `C:\Tools`; or
-- `-InstallTools`: installs Temurin JDK 21, Ant and Python with `winget` inside the sandbox (needs network). Add `-InstallMsvc` for the VS 2022 C++ Build Tools, which takes a long time. If `winget` is not available in the sandbox, the setup window says so; use `-ToolsPath` instead.
+**Usual use.** With no switches the script downloads the tools, builds on the sandbox's own disk and copies the output back to your checkout:
 
 ```powershell
 # From the repository root on the host
-.\launchSandbox.ps1 -InstallTools
-.\launchSandbox.ps1 -ToolsPath D:\portable-tools -NotesSdkPath D:\notesapi
+.\launchSandbox.ps1
 ```
 
-When it is ready, a PowerShell window opens inside the sandbox in the checkout with `setup_env.ps1` loaded and Ivy put on Ant's classpath. Run `ant resolve rename_jars` and `ant package` there; without MSVC, use `-Dskip.win32.native=true` for `ant compile`. The setup log is `C:\sandbox-setup.log` inside the sandbox.
+This is the same as `.\launchSandbox.ps1 -InstallTools -CopyRepo -CopyBack`. Turn any of the three off with `:$false`, for example `-CopyBack:$false`.
+
+A setup window shows progress while it copies the checkout and downloads the tools. Windows Sandbox has no `winget`, so `-InstallTools` downloads portable Apache Ant, Python and `lxml`, checks each against a pinned checksum, then runs `setup-jdk.ps1` for the IBM Semeru JDK and the installer JREs. Then a build window opens in `C:\build\SyncWeave` with `setup_env.ps1` loaded and Ivy on Ant's classpath. Run:
+
+```powershell
+Invoke-SandboxBuild images
+```
+
+`Invoke-SandboxBuild` logs per-target timings to `sandbox-build.log` and copies `export`, `ship` and the logs back to the checkout on the host. After a build with plain `ant`, run `Save-BuildOutput` to do that copy; the window reminds you. Without MSVC, `-Dskip.win32.native=true` is added for you.
 
 | Option | Effect |
 | :--- | :--- |
-| (default) | Checkout mapped read-write to `C:\SyncWeave`, so build output lands in your checkout on the host |
-| `-CopyRepo` | Checkout mapped read-only and copied (without `.git`) to `C:\build\SyncWeave`; output is lost when the sandbox closes |
+| `-InstallTools` (default) | Downloads Ant, Python and `lxml` and runs `setup-jdk.ps1` in the sandbox (needs network). Off when `-ToolsPath` or `-NoNetwork` is given |
+| `-InstallMsvc` | Also installs the VS 2022 C++ Build Tools (takes a long time) |
+| `-ToolsPath D:\portable-tools` | Maps a folder of unpacked JDK, Ant and Python read-only to `C:\Tools` instead of downloading (looks for `bin\javac.exe`, `bin\ant.bat` and `python.exe`) |
+| `-CopyRepo` (default) | Copies the checkout (without `.git`, `export` and `ship`) to `C:\build\SyncWeave` and builds there. `-CopyRepo:$false` builds in the checkout mapped to `C:\SyncWeave`, which is much slower |
+| `-CopyBack` (default) | Maps the checkout read-write so `export`, `ship` and the logs can be copied back. With `-CopyBack:$false` the output is lost when the sandbox closes |
 | `-NotesSdkPath` | Maps the Notes C API SDK read-only to `C:\NotesSDK` and sets `NOTES_SDK_HOME` |
 | `-NoNetwork` | Turns off networking (then `ant resolve` and `-InstallTools` cannot work) |
 | `-ConfigOnly` | Only writes the `.wsb` file and prints its path |
