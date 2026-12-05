@@ -702,30 +702,12 @@
   <description>
     =========================================================================
        Target:  images
-      Purpose:  Builds the product but does not build the installer. Echo message left for now until both can use the same JVM again.
+      Purpose:  Builds the product and the install archives in ship/install.
     =========================================================================
   </description>
   <target name="images"
           description="Derive the product image(s)."
-		    depends="package, javadoc, javadoc_internal, images_ftp, init_installer, zip_files, install_archives">
-
-    <echo message="  Run ant again with the build_installer to build the actuall installer."/>
-
-  </target>
-
-  <description>
-    =========================================================================
-       Target:  build_installer
-      Purpose:  builds the actually installer only.
-    =========================================================================
-  </description>
-  <target name="build_installer"
-          description="Derive the product image(s).">
-
-    <ant dir="${project.root.install}"
-         antfile="build71.xml"
-         inheritAll="true"/>
-  </target>
+		    depends="package, javadoc, javadoc_internal, images_ftp, init_installer, zip_files, install_archives"/>
 
   <description>
 	    =========================================================================
