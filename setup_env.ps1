@@ -15,6 +15,8 @@ Write-Host "==========================================================" -Foregro
 # 1. Detect / Configure JAVA_HOME
 if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\javac.exe" -ErrorAction SilentlyContinue)) {
     $jdkSearchPaths = @(
+        # Windows JDK from setup-jdk.ps1, kept apart from setup-jdk.sh's Linux JDK.
+        "$workspaceRoot\adks\ibm\jdk\windows-x64\jdk-21*",
         "$workspaceRoot\adks\ibm\jdk\jdk-21*",
         "$workspaceRoot\adks\ibm\jdk\jdk-11*",
         "C:\Program Files\Eclipse Adoptium\jdk-21*",
