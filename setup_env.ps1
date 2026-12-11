@@ -1,3 +1,7 @@
+# Copyright contributors to the SyncWeave project
+#
+# SPDX-License-Identifier: Apache-2.0
+
 #
 # SyncWeave Native Windows Build Environment Initializer (PowerShell)
 # Usage: . .\setup_env.ps1

@@ -1,4 +1,8 @@
 @echo off
+rem Copyright contributors to the SyncWeave project
+rem
+rem SPDX-License-Identifier: Apache-2.0
+rem
 rem =========================================================================
 rem  Puts a 64-bit (x64) MSVC toolchain on the environment of the caller.
 rem

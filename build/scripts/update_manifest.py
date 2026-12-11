@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+#
+# Copyright contributors to the SyncWeave project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 """
 update_manifest.py - Cross-platform replacement for update_manifest.sh
 

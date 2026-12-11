@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+#
+# Copyright contributors to the SyncWeave project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 """
 patch_osgi_ee_profiles.py - Cross-platform replacement for patch_osgi_ee_profiles.sh
 

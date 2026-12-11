@@ -1,4 +1,8 @@
 @echo off
+rem Copyright contributors to the SyncWeave project
+rem
+rem SPDX-License-Identifier: Apache-2.0
+rem
 rem =========================================================================
 rem  Sets JNI_INCLUDE for the JNI connector DLL builds, in the caller's
 rem  environment (no setlocal on purpose).

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+#
+# Copyright contributors to the SyncWeave project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 """
 fix_osgi_bundles.py - Cross-platform replacement for fix_osgi_bundles.sh
 

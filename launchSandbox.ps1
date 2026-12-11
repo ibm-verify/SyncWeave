@@ -1,3 +1,7 @@
+# Copyright contributors to the SyncWeave project
+#
+# SPDX-License-Identifier: Apache-2.0
+
 <#
 .SYNOPSIS
     Opens a Windows Sandbox with this SyncWeave checkout in it, ready to build.

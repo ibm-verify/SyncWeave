@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+#
+# Copyright contributors to the SyncWeave project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
 # =========================================================================
 #  SyncWeave Build Environment Initializer (Linux / macOS / POSIX)
 #  Usage: source setup_env.sh
