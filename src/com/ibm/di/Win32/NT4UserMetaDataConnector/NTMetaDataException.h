@@ -20,7 +20,7 @@ public:
 
 	NTMetaDataException(const std::wstring p_msg) : m_message(p_msg) {}
 	NTMetaDataException(const std::wstring p_msg, NET_API_STATUS p_code, LPDWORD p_parm_err = NULL) :
-		m_message(FormatAPIErrorCode(p_msg, p_code, p_parm_err)) {}
+		m_message(FormatAPIErrorCode(p_msg, p_code, p_parm_err).wstr()) {}
 
 	std::wstring getMessage() const {
 		return m_message;

@@ -1,12 +1,24 @@
 #commands for generating 64-bit domchdet.dll; domchdet.pdb is also generated (for debugging purposes)   
 
+# JNI_INCLUDE: folder holding jni.h. NOTES_SDK_INCLUDE / NOTES_SDK_LIB: Notes C API SDK
+# headers and 64-bit notes.lib. build.bat sets all three; see its header.
+!IFNDEF JNI_INCLUDE
+!ERROR JNI_INCLUDE is not set. Run build.bat, which takes it from JAVA_HOME.
+!ENDIF
+!IFNDEF NOTES_SDK_INCLUDE
+!ERROR NOTES_SDK_INCLUDE is not set. Run build.bat with NOTES_SDK_HOME set to the Notes C API SDK.
+!ENDIF
+!IFNDEF NOTES_SDK_LIB
+!ERROR NOTES_SDK_LIB is not set. Run build.bat with NOTES_SDK_HOME set to the Notes C API SDK.
+!ENDIF
+
 # target for linking the dll
 link_dll : create_obj_dir clear_linker_files compile_source
-	link /OUT:"bin64\domchdet.dll" /INCREMENTAL:NO /NOLOGO /DLL /DEBUG /PDB:"bin64\domchdet.pdb" /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /MACHINE:X64 /ERRORREPORT:PROMPT "%ADKS_ROOT%\ibm\notes\8.5\lib\64\notes.lib" obj64\DominoChangeDetection.obj
+	link /OUT:"bin64\domchdet.dll" /INCREMENTAL:NO /NOLOGO /DLL /DEBUG /PDB:"bin64\domchdet.pdb" /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /MACHINE:X64 /ERRORREPORT:PROMPT "$(NOTES_SDK_LIB)\notes.lib" obj64\DominoChangeDetection.obj
 		
 # target for compiling the source files to DominoChangeDetection.obj
 compile_source : clear_compiler_files com_ibm_di_connector_DominoChangeDetectionConnector.h DominoChangeDetection.c
-	cl /O2 /Oi /GL /I "%ADKS_ROOT%\ibm\notes\8.5\include" /I "%ADKS_ROOT%\ibm\jdk\1.5\include" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_USRDLL" /D "DOMCHDET_EXPORTS" /D "_CRT_SECURE_NO_WARNINGS" /D "NT" /D "_AMD64_" /D "HANDLE_IS_32BITS" /D "W32" /D "W64" /D "ND64" /D "_WINDLL" /D "_UNICODE" /D "UNICODE" /Fo"obj64\\" /Fd"bin64\domchdet.pdb" /FD /EHsc /MT /Gy /W3 /nologo /c /Zi /TC /errorReport:prompt DominoChangeDetection.c														
+	cl /O2 /Oi /GL /I "$(NOTES_SDK_INCLUDE)" /I "$(JNI_INCLUDE)" /I "$(JNI_INCLUDE)\win32" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_USRDLL" /D "DOMCHDET_EXPORTS" /D "_CRT_SECURE_NO_WARNINGS" /D "NT" /D "_AMD64_" /D "HANDLE_IS_32BITS" /D "W32" /D "W64" /D "ND64" /D "_WINDLL" /D "_UNICODE" /D "UNICODE" /Fo"obj64\\" /Fd"bin64\domchdet.pdb" /FD /EHsc /MT /Gy /W3 /nologo /c /Zi /TC /errorReport:prompt DominoChangeDetection.c														
 	
 # delete linker generated files, if they already exist in the folder
 clear_linker_files :

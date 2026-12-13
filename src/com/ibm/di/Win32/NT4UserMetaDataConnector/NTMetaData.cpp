@@ -580,7 +580,7 @@ void NTMetaData::GlobalGroupSetInfo(Wrapper_LPWSTR p_group_name, GroupInfo p_inf
 		throw NTMetaDataException(L"NetGroupSetInfo",result);
 
 	//Renaming
-	if (!wstring(p_info.name).empty()&&wstring(p_info.name.ToUpperCase()).compare((wstring)p_group_name.ToUpperCase()))
+	if (!p_info.name.wstr().empty()&&p_info.name.ToUpperCase().wstr().compare(p_group_name.ToUpperCase().wstr()))
 	{
 		result = NetGroupSetInfo(m_server_name, p_group_name, 0, (LPBYTE) &p_info.GetGroupInfo0(), NULL);
 		if (result!=NERR_Success)
@@ -868,7 +868,7 @@ void NTMetaData::LocalGroupSetInfo(Wrapper_LPWSTR p_name, GroupInfo p_info) cons
 		throw NTMetaDataException(L"NetLocalGroupSetInfo",result);
 
 	// Renaming
-	if (!wstring(p_info.name).empty()&&wstring(p_info.name.ToUpperCase()).compare((wstring)p_name.ToUpperCase()))
+	if (!p_info.name.wstr().empty()&&p_info.name.ToUpperCase().wstr().compare(p_name.ToUpperCase().wstr()))
 	{	
 		result = NetLocalGroupSetInfo(m_server_name, p_name, 0, (LPBYTE) &p_info.GetLocalGroupInfo0(), NULL);
 		if (result!=NERR_Success)
@@ -1177,7 +1177,7 @@ void NTMetaData::UserSetInfo(Wrapper_LPWSTR p_user_name, UserInfo p_info) const
 		throw NTMetaDataException(L"NetUserSetInfo",result);
 
 	// Renaming
-	if (!wstring(p_info.name).empty()&&wstring(p_info.name.ToUpperCase()).compare((wstring)p_user_name.ToUpperCase()))
+	if (!p_info.name.wstr().empty()&&p_info.name.ToUpperCase().wstr().compare(p_user_name.ToUpperCase().wstr()))
 	{
 		result = NetUserSetInfo(m_server_name, p_user_name, 0, (LPBYTE) &p_info.GetUserInfo0(), NULL);
 		if (result!=NERR_Success)

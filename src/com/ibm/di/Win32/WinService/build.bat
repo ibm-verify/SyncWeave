@@ -1,25 +1,19 @@
 @echo off
+rem =========================================================================
+rem  Builds the 64-bit Windows Service executable (ibmdiservice.exe).
+rem  Output: bin64\ibmdiservice.exe
+rem  Exits non-zero on any failure, so Ant's compile-win32-service fails too.
+rem =========================================================================
 
-:: This BAT builds the service's executable.
-:: Procedure:	1. The environment is set with 'vcvarsall.bat';
-:: 			    2. The build is performed with 'nmake.exe'.
+setlocal
+cd /d "%~dp0"
 
-:: The location of the NMAKE command. Edit it according to your configuration.
-set NMAKE_LOCATION=C:\Program Files\Microsoft Visual Studio 9.0\VC\bin
+call "%~dp0..\msvc_x64_env.bat" || exit /b 1
 
-:: The location of the VCVARSALL command. Edit it according to your configuration.
-set VCVARSALL_LOCATION=C:\Program Files\Microsoft Visual Studio 9.0\VC
-
-:: The environment parameter used. Either 'x86' (for 32-bit exe) or 'x86_amd64' (for 64-bit exe).
-set ENV_PARAM=x86
-::set ENV_PARAM=x86_amd64
-
-:: The makefile that will be used for building the ibmdiservice.exe.
-set USED_MAKEFILE=Makefile
-::set USED_MAKEFILE=Makefile64
-
-:: Setup the environment. 
-call "%VCVARSALL_LOCATION%\vcvarsall.bat" %ENV_PARAM%
-
-:: Build the DLL.
-"%NMAKE_LOCATION%\nmake.exe" /f %USED_MAKEFILE%
+echo Building ibmdiservice.exe using Makefile64...
+nmake /nologo /f Makefile64
+if errorlevel 1 (
+    echo [ERROR] ibmdiservice.exe build failed.
+    exit /b 1
+)
+exit /b 0

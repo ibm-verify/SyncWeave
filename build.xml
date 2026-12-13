@@ -208,15 +208,10 @@
     <copy file="${ivy.lib.dir}/jakarta.validation-api.jar" tofile="${ivy.lib.dir}/jakarta.validation.jakarta.validation-api_2.0.2.jar"/>            
     <copy file="${ivy.lib.dir}/jakarta.xml.bind-api.jar" tofile="${ivy.lib.dir}/jakarta.xml.bind-api_2.3.3.jar"/>            
 
-    <!-- We also need to massage the manifest file for the jackson-xc.jar file. -->
-    <exec executable="/bin/sh">
-      <arg value="${project.root}/build/scripts/update_manifest.sh"/>
-      <arg value="${ivy.lib.dir}/jackson-xc.jar"/>
-    </exec>
 
     <!-- Fix OSGi manifests for third-party JARs (Java 17 migration) -->
-    <exec executable="/bin/sh">
-      <arg value="${project.root}/build/scripts/fix_osgi_bundles.sh"/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${project.root}/build/scripts/fix_osgi_bundles.py"/>
       <arg value="${ivy.lib.dir}"/>
     </exec>
 
@@ -225,8 +220,8 @@
          XML files (axis2.xml, axis2_default.xml) still reference it, causing a
          ClassNotFoundException / DeploymentException on every Axis2 startup path
          that loads a default configuration context. -->
-    <exec executable="/bin/sh">
-      <arg value="${project.root}/build/scripts/patch_axis2_kernel.sh"/>
+    <exec executable="${python.exec}" failonerror="true">
+      <arg value="${project.root}/build/scripts/patch_axis2_kernel.py"/>
       <arg value="${ivy.lib.dir}/axis-2/axis2-kernel.jar"/>
     </exec>
 
@@ -560,6 +555,65 @@
   </target>
 
 
+  <!-- Condition to detect Windows host platform -->
+  <condition property="isWindows">
+    <os family="windows"/>
+  </condition>
+
+  <!-- Compile Windows NT Service executable (ibmdiservice.exe) on Windows native hosts.
+       Needs a 64-bit MSVC toolchain. A failed build fails the Ant build, because the
+       makefile clears bin64 first and the image would otherwise ship without the exe.
+       Set -Dskip.win32.native=true to skip it and keep the committed bin64\ibmdiservice.exe.
+       Not run on Linux or macOS (if="isWindows"). -->
+  <target name="compile-win32-service" if="isWindows" unless="skip.win32.native" description="Compiles native Win32 ibmdiservice.exe using MSVC">
+    <echo message="Compiling Win32 ibmdiservice.exe using MSVC..."/>
+    <exec executable="cmd.exe" dir="${project.root}/src/com/ibm/di/Win32/WinService" failonerror="true">
+      <arg value="/c"/>
+      <arg value="build.bat"/>
+    </exec>
+  </target>
+
+  <!-- Optional: rebuild the 64-bit JNI connector DLLs and copy them over the prebuilt
+       ones in lib/64, which the Windows x86_64 image ships. Not part of compile or images:
+       run "ant compile-win32-connectors" on Windows when you want fresh DLLs.
+       WindowsUsers.dll needs MSVC and JAVA_HOME. domchdet.dll also needs the Notes C API
+       SDK (NOTES_SDK_HOME, see docs/WINDOWS_BUILD_GUIDE.md); without it, it is skipped with a
+       warning and the prebuilt lib/64/domchdet.dll is kept. Any other failure fails the build. -->
+  <target name="compile-win32-connectors" if="isWindows" unless="skip.win32.native" description="Rebuilds WindowsUsers.dll and domchdet.dll with MSVC and copies them to lib/64">
+    <property name="win32.src.dir" location="${project.root}/src/com/ibm/di/Win32"/>
+
+    <echo message="Compiling WindowsUsers.dll using MSVC..."/>
+    <exec executable="cmd.exe" dir="${win32.src.dir}/NT4UserMetaDataConnector" failonerror="true">
+      <arg value="/c"/>
+      <arg value="build.bat"/>
+    </exec>
+    <copy file="${win32.src.dir}/NT4UserMetaDataConnector/bin64/WindowsUsers.dll" todir="${project.root.lib}/64" overwrite="true"/>
+
+    <echo message="Compiling domchdet.dll using MSVC and the Notes C API SDK..."/>
+    <!-- build.bat exits 2 when no Notes C API SDK is configured -->
+    <exec executable="cmd.exe" dir="${win32.src.dir}/DominoChangeDetectionConnector" failonerror="false" resultproperty="win32.domchdet.rc">
+      <arg value="/c"/>
+      <arg value="build.bat"/>
+    </exec>
+    <fail message="domchdet.dll build failed (exit code ${win32.domchdet.rc}).">
+      <condition>
+        <not>
+          <or>
+            <equals arg1="${win32.domchdet.rc}" arg2="0"/>
+            <equals arg1="${win32.domchdet.rc}" arg2="2"/>
+          </or>
+        </not>
+      </condition>
+    </fail>
+    <condition property="win32.domchdet.built">
+      <equals arg1="${win32.domchdet.rc}" arg2="0"/>
+    </condition>
+    <copy xmlns:if="ant:if" if:set="win32.domchdet.built"
+          file="${win32.src.dir}/DominoChangeDetectionConnector/bin64/domchdet.dll" todir="${project.root.lib}/64" overwrite="true"/>
+    <echo xmlns:unless="ant:unless" unless:set="win32.domchdet.built" level="warning"
+          message="Skipped domchdet.dll: no Notes C API SDK configured. Kept the prebuilt lib/64/domchdet.dll."/>
+  </target>
+
   <description>
     =========================================================================
        Target:  compile
@@ -569,7 +623,7 @@
   </description>
   <target name="compile"
           description="Perform compilation of build components."
-          depends="init, quick"/>
+          depends="init, compile-win32-service, quick"/>
 
 
   <target name="all" depends="compile" />
@@ -648,30 +702,12 @@
   <description>
     =========================================================================
        Target:  images
-      Purpose:  Builds the product but does not build the installer. Echo message left for now until both can use the same JVM again.
+      Purpose:  Builds the product and the install archives in ship/install.
     =========================================================================
   </description>
   <target name="images"
           description="Derive the product image(s)."
-		    depends="package, javadoc, javadoc_internal, images_ftp, init_installer, zip_files, install_archives">
-
-    <echo message="  Run ant again with the build_installer to build the actuall installer."/>
-
-  </target>
-
-  <description>
-    =========================================================================
-       Target:  build_installer
-      Purpose:  builds the actually installer only.
-    =========================================================================
-  </description>
-  <target name="build_installer"
-          description="Derive the product image(s).">
-
-    <ant dir="${project.root.install}"
-         antfile="build71.xml"
-         inheritAll="true"/>
-  </target>
+		    depends="package, javadoc, javadoc_internal, images_ftp, init_installer, zip_files, install_archives"/>
 
   <description>
 	    =========================================================================

@@ -176,6 +176,14 @@ chmod 755 $dst/bin/*
 chmod 755 $dst/ibm*
 chmod 755 $dst/serverapi/*.sh
 
+# Scripts outside bin/. The nested tars are built by Ant with mode 644, so
+# their exec bits are set here. Not every install has these folders.
+for f in $dst/performance/*.sh $dst/tools/CSMigration/*.sh; do
+    if [ -f "$f" ] ; then
+        chmod 755 "$f"
+    fi
+done
+
 if [ -f $dst/ce/eclipsece/miadmin ] ; then
     chmod 755 $dst/ce/eclipsece/miadmin
 fi

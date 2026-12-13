@@ -216,8 +216,14 @@
        <exec executable="${project.tmsxml}/tmsxml_to_properties" failonerror="yes" output="@{logfile.log}" if:set="onLinux"> 
          <arg line='"@{tmsxmlfile.loc}" "${project.tmsxml}/xsl/propertiesResourceBundle.xsl" "@{propsfile.loc}"'/>
        </exec>
-       <exec executable="java" failonerror="yes" output="@{logfile.log}" unless:set="onLinux"> 
-         <arg line='-classpath "${root.tms_props_jars}" -DDTD_DIR="${root.XSL_SPEC_SOURCE}" -Xbootclasspath/a:"${root.tms_jars_}" "${root.XML_TO_MSG_PROG}" -in file:"@{tmsxmlfile.loc}" -xsl file:"${root.XSL_MSG_SOURCE}" -out "@{propsfile.loc}" -entityresolver DTDDirResolver -param preformat true -param doubleapos true -param varonly true '/> 
+       <!-- Elsewhere (native Windows) run the Python port of the same converter. It uses
+            lxml, i.e. the same libxslt as the Linux binary. The old Java/Xalan route
+            needed TMS XML 1.1.9a tool jars that are not in this repository. -->
+       <exec executable="${python.exec}" failonerror="yes" output="@{logfile.log}" logError="true" unless:set="onLinux">
+         <arg value="${project.tmsxml}/tmsxml_to_properties.py"/>
+         <arg value="@{tmsxmlfile.loc}"/>
+         <arg value="${project.tmsxml}/xsl/propertiesResourceBundle.xsl"/>
+         <arg value="@{propsfile.loc}"/>
        </exec>
 
        <local name="dst.dir"/>

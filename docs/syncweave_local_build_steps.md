@@ -189,7 +189,7 @@ ant images 2>&1 | tee build.log
 | `export/zip_bundles/` | All distributable zips: `TDI_Base.zip`, `TDI_BaseWin.zip`, `TDI_BaseUNIX.zip`, `TDI_Server.zip`, `TDI_CEWin.zip`, `TDI_CEUNIX.zip`, `TDI_Plugins_Base.zip`, `TDI_Plugins_BaseWin.zip`, `TDI_Docs.zip`, `TDI_Examples.zip`, … |
 | `export/docs/api/` | Public Javadoc |
 | `export/docs_internal/api/` | Internal Javadoc |
-| `ship/install/` | Installer staging tree (input to `ant build_installer`) |
+| `ship/install/` | Install packages (`SyncWeave-<version>-<platform>.tgz` / `.zip`) and their `stage/` tree |
 | `ship/zip_bundles/` | Copy of all distributable zips for shipping |
 
 **How to use the installer zips (`ant images` output):**
