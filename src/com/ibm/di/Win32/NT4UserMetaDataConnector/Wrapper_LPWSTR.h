@@ -88,6 +88,15 @@ public:
 		return m_pchStr;
 	}
 
+
+	// The string as a std::wstring. Use this rather than std::wstring(x) or
+	// (wstring)x: with both operator std::wstring() and operator LPWSTR()
+	// available, current compilers reject those casts as ambiguous (C2668).
+	const std::wstring& wstr() const
+	{
+		return m_str;
+	}
+
 	
 	Wrapper_LPWSTR& operator=(const Wrapper_LPWSTR& p_data)
 	{

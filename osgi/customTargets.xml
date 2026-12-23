@@ -160,16 +160,15 @@
 		  our own file (osgi/all.plugins.xml).
 		-->
 
-		<exec executable="sed">
-			<arg value="-i"/>
-			<arg value="s|,all.plugins,|,all.plugins.ordered,|g"/>
-			<arg value="${buildDirectory}/features/${project.tdi.osgi.plugins.prefix}.feature/build.xml"/>
-		</exec>
-		<exec executable="sed">
-			<arg value="-i"/>
-			<arg value="/&lt;\/project&gt;/i &lt;import file=&quot;${project.root.osgi}/all.plugins.xml&quot;/&gt;"/>
-			<arg value="${buildDirectory}/features/${project.tdi.osgi.plugins.prefix}.feature/build.xml"/>
-		</exec>
+		<!-- Ant's own <replace> (literal text, no regex) instead of "sed -i", so this
+		     also works on Windows, where there is no sed. -->
+		<replace file="${buildDirectory}/features/${project.tdi.osgi.plugins.prefix}.feature/build.xml"
+		         token=",all.plugins," value=",all.plugins.ordered," encoding="UTF-8"/>
+		<!-- Same as sed's "insert a line before </project>". &#10; is a newline. -->
+		<replace file="${buildDirectory}/features/${project.tdi.osgi.plugins.prefix}.feature/build.xml"
+		         token="&lt;/project&gt;"
+		         value="&lt;import file=&quot;${project.root.osgi}/all.plugins.xml&quot;/&gt;&#10;&lt;/project&gt;"
+		         encoding="UTF-8"/>
 	</target>
 
 	<!-- ===================================================================== -->

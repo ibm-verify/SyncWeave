@@ -5,6 +5,9 @@
 cscope.out
 ncscope.out
 build.log
+# Logs from builds in Windows Sandbox (launchSandbox.ps1)
+sandbox-setup.log
+sandbox-build.log
 
 
 # Eclipse PDE headless-build runtime state — regenerated on every build run.

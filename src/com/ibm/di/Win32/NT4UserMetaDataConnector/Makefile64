@@ -1,12 +1,17 @@
 #commands for generating 64-bit WindowsUsers.dll; ; WindowsUsers.pdb is also generated (for debugging purposes)   
 
+# JNI_INCLUDE: folder holding jni.h (build.bat sets it from JAVA_HOME)
+!IFNDEF JNI_INCLUDE
+!ERROR JNI_INCLUDE is not set. Run build.bat, which takes it from JAVA_HOME, or pass JNI_INCLUDE=<JDK>\include.
+!ENDIF
+
 # target for linking the dll
 link_dll : create_dirs clear_linker_files compile_source
 	link /OUT:"bin64\WindowsUsers.dll" /INCREMENTAL:NO /NOLOGO /DLL /DEBUG /PDB:"bin64\WindowsUsers.pdb" /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /MACHINE:X64 /ERRORREPORT:PROMPT Advapi32.lib Netapi32.lib Mpr.lib obj64\NTMetaData.obj obj64\NTMetaDataException.obj obj64\Wrapper_LPWSTR.obj obj64\JavaStructures.obj
 
 # target for compiling the source files to WindowsUsers.obj
 compile_source : clear_compiler_files com_ibm_di_connector_NT4UserMetaDataConnector_NTMetaData.h JavaStructures.h NTMetaData.h NTMetaDataException.h Wrapper_LPWSTR.h NTMetaData.cpp NTMetaDataException.cpp Wrapper_LPWSTR.cpp JavaStructures.cpp
-	cl /O2 /Oi /GL /I "%ADKS_ROOT%\ibm\jdk\1.5\include" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_USRDLL" /D "WINDOWSUSERS_EXPORTS" /D "_CRT_SECURE_NO_WARNINGS" /D "_UNICODE" /D "UNICODE" /D "_WINDLL" /Fo"obj64\\" /Fd"bin64\WindowsUsers.pdb" /FD /EHsc /MT /Gy /W4 /nologo /c /Zi /TP /errorReport:prompt NTMetaData.cpp NTMetaDataException.cpp Wrapper_LPWSTR.cpp JavaStructures.cpp																																						
+	cl /O2 /Oi /GL /I "$(JNI_INCLUDE)" /I "$(JNI_INCLUDE)\win32" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_USRDLL" /D "WINDOWSUSERS_EXPORTS" /D "_CRT_SECURE_NO_WARNINGS" /D "_UNICODE" /D "UNICODE" /D "_WINDLL" /Fo"obj64\\" /Fd"bin64\WindowsUsers.pdb" /FD /EHsc /MT /Gy /W4 /nologo /c /Zi /TP /errorReport:prompt NTMetaData.cpp NTMetaDataException.cpp Wrapper_LPWSTR.cpp JavaStructures.cpp																																						
 	
 # delete linker generated files, if they already exist in the folder
 clear_linker_files :

@@ -14,6 +14,48 @@
   <!-- Bring in the environment variables..  -->
   <property environment="project_env_vars"/>
 
+  <!-- Set python executable based on OS (can be overridden by -Dpython.exec) -->
+  <condition property="python.exec" value="python3" else="python">
+    <os family="unix"/>
+  </condition>
+
+  <!-- Target Platform Detection for Eclipse RCP & Native builds (Windows, macOS, Linux) -->
+  <condition property="target.os" value="win32">
+    <os family="windows"/>
+  </condition>
+  <condition property="target.os" value="macosx">
+    <os family="mac"/>
+  </condition>
+  <condition property="target.os" value="linux">
+    <os family="unix"/>
+  </condition>
+  <property name="target.os" value="linux"/>
+
+  <condition property="target.ws" value="win32">
+    <equals arg1="${target.os}" arg2="win32"/>
+  </condition>
+  <condition property="target.ws" value="cocoa">
+    <equals arg1="${target.os}" arg2="macosx"/>
+  </condition>
+  <condition property="target.ws" value="gtk">
+    <equals arg1="${target.os}" arg2="linux"/>
+  </condition>
+  <property name="target.ws" value="gtk"/>
+
+  <condition property="target.arch" value="aarch64">
+    <or>
+      <os arch="aarch64"/>
+      <os arch="arm64"/>
+    </or>
+  </condition>
+  <property name="target.arch" value="x86_64"/>
+
+  <property name="baseos" value="${target.os}"/>
+  <property name="basews" value="${target.ws}"/>
+  <property name="basearch" value="${target.arch}"/>
+  <property name="target.configs" value="${baseos},${basews},${basearch}"/>
+  <property name="target.archivesFormat" value="${baseos},${basews},${basearch} - folder"/>
+
   <!-- Set the product name info for later use in the build.  -->
   <property name="project.tdi.name"   value="SyncWeave"/>
 

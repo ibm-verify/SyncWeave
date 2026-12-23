@@ -41,8 +41,13 @@
 	<property name="root.XSL_SPEC_SOURCE"     location="${root.tms_specs}"/>
 
 	<!-- list of required jars in backingchain-aware classpath format for a tmsxml to properties file conversion. -->
-	<property name="root.tms_jars_"      value="${root.tms_tools}/DTDDirResolver.jar"/>
-	<property name="root.tms_props_jars"  value="${root.tms_tools}/xalan_2.5.1.jar:${root.tms_tools}/xalan_2.5.1.jar:${root.tms_tools}/xml-apis_2.5.0.jar:${root.tms_tools}/tmsutil.jar"/>
+	<property name="root.tms_jars_"      location="${root.tms_tools}/DTDDirResolver.jar"/>
+	<path id="root.tms_props_path">
+		<pathelement location="${root.tms_tools}/xalan_2.5.1.jar"/>
+		<pathelement location="${root.tms_tools}/xml-apis_2.5.0.jar"/>
+		<pathelement location="${root.tms_tools}/tmsutil.jar"/>
+	</path>
+	<pathconvert property="root.tms_props_jars" refid="root.tms_props_path" pathsep="${path.separator}"/>
 
 	<!-- TMS XML style sheet for the TMS XML to properties file conversion. -->
 	<property name="root.XSL_MSG_SOURCE"      location="${root.tms_tools}/propertiesResourceBundle.xsl"/>
@@ -52,7 +57,13 @@
 
 	<!-- list of required jars in backingchain-aware classpath format for a tmsxml to .idd and .ide file conversion. -->
 	<property name="root.tms_jars_base"     location="${root.tms_tools}/tms2iddoc.jar"/>
-	<property name="root.tms_sgml_jars"     value="${root.tms_jars_base}:${root.tms_tools}/xalan_2.7.3.jar:${root.tms_tools}/DTDDirResolver.jar:${root.tms_tools}/xercesImpl_2.12.2.jar"/>
+	<path id="root.tms_sgml_path">
+		<pathelement location="${root.tms_jars_base}"/>
+		<pathelement location="${root.tms_tools}/xalan_2.7.3.jar"/>
+		<pathelement location="${root.tms_tools}/DTDDirResolver.jar"/>
+		<pathelement location="${root.tms_tools}/xercesImpl_2.12.2.jar"/>
+	</path>
+	<pathconvert property="root.tms_sgml_jars" refid="root.tms_sgml_path" pathsep="${path.separator}"/>
 
 	<!-- TMS XML style sheet for the TMS XML to .ide and .idd file conversion. -->
 	<property name="root.XSL_TO_SGML_MSG_SOURCE"      location="${root.tms_tools}/ibmiddoc.xsl"/>
@@ -84,12 +95,24 @@
        NOTE:  None of the static code analysis libraries can be shipped -->
 	
 	<!-- Gather the name of the plugins in the OSGi folder -->
-	<pathconvert property="project.root.osgi.plugins.src" pathsep=":" dirsep="/">
-		<dirset dir="${project.root.osgi}/plugins" includes="*/src,*/java" />
+	<pathconvert property="project.root.osgi.plugins.src" pathsep="${path.separator}" dirsep="/">
+		<dirset dir="${project.root.osgi}/plugins" includes="*/src,*/java" erroronmissingdir="false" />
 	</pathconvert>
 
 	<!-- The location of all of the directories we must include for static code analysis. -->
-	<property name="sca_src_paths" value="${project.root.server.src}:${project.root.amc.src}:${project.root.am.src}:${project.root.console.src}:${project.root.amc_migration.src}:${project.root.amc_tools.src}:${project.root.ce_rcp.base.plugin}/src:${project.root.ce_rcp.loader.plugin}/src:${project.root.osgi.plugins.src}" />
+	<path id="sca_src_path">
+		<pathelement location="${project.root.server.src}"/>
+		<pathelement location="${project.root.amc.src}"/>
+		<pathelement location="${project.root.am.src}"/>
+		<pathelement location="${project.root.console.src}"/>
+		<pathelement location="${project.root.amc_migration.src}"/>
+		<pathelement location="${project.root.amc_tools.src}"/>
+		<pathelement location="${project.root.ce_rcp.base.plugin}/src"/>
+		<pathelement location="${project.root.ce_rcp.loader.plugin}/src"/>
+	</path>
+	<pathconvert property="sca_src_paths" pathsep="${path.separator}">
+		<path refid="sca_src_path"/>
+	</pathconvert>
 
 	<!-- Findbugs setup information. -->
 	<property name="findbugs.home" location="${ivy.lib.dir}"/>
