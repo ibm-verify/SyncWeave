@@ -5,7 +5,7 @@
  */
 package com.ibm.di.api.rest.internal;
 
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 
 import com.ibm.di.web.common.atom.AtomText;
 import com.ibm.di.web.common.atom.AtomCategory;

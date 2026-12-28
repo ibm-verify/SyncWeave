@@ -40,5 +40,5 @@ SKIP_ISCDIR_SETUP=1
 
 setupTDIEnv "$TEMP_BIN_DIR"
 
-"$TDI_JAVA_PROGRAM" $TDI_MIXEDMODE_FLAG -cp "$TDI_HOME_DIR/jars/common/tdiresource.jar:$TDI_HOME_DIR/jars/common/diserverapi.jar:$TDI_HOME_DIR/jars/common/miserver.jar:$TDI_HOME_DIR/jars/common/diserverapirmi.jar:$TDI_HOME_DIR/jars/common/miconfig.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-1.2-api-2.25.4.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-api-2.25.4.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-core-2.25.4.jar:$TDI_HOME_DIR/jars/3rdparty/IBM/icu4j-51_1.jar:$TDI_HOME_DIR/jars/3rdparty/others/mail.jar:$TDI_HOME_DIR/jars/3rdparty/others/activation.jar" com.ibm.di.api.security.CryptoUtils "$@"
+"$TDI_JAVA_PROGRAM" $TDI_MIXEDMODE_FLAG -cp "$TDI_HOME_DIR/jars/common/tdiresource.jar:$TDI_HOME_DIR/jars/common/diserverapi.jar:$TDI_HOME_DIR/jars/common/miserver.jar:$TDI_HOME_DIR/jars/common/diserverapirmi.jar:$TDI_HOME_DIR/jars/common/miconfig.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-1.2-api-2.26.1.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-api-2.26.1.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-core-2.26.1.jar:$TDI_HOME_DIR/jars/3rdparty/IBM/icu4j-51_1.jar:$TDI_HOME_DIR/jars/3rdparty/others/mail.jar:$TDI_HOME_DIR/jars/3rdparty/others/activation.jar" com.ibm.di.api.security.CryptoUtils "$@"
 

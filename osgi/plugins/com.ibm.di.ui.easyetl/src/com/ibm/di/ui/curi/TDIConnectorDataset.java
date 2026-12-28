@@ -10,7 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.ibm.di.config.interfaces.ConnectorConfig;
 import com.ibm.di.config.interfaces.FormConfig;

@@ -14,8 +14,8 @@ import static org.hamcrest.number.OrderingComparison.lessThan;
 import static org.hamcrest.text.IsEmptyString.isEmptyOrNullString;
 import static org.junit.Assert.assertThat;
 
-import javax.ws.rs.HttpMethod;
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.HttpMethod;
+import jakarta.ws.rs.core.MediaType;
 
 import com.ibm.di.web.common.atom.AtomFeed;
 import org.junit.Test;

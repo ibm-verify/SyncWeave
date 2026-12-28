@@ -9,7 +9,7 @@ import java.net.MalformedURLException;
 import java.rmi.RemoteException;
 
 import com.ibm.di.web.common.atom.AtomText;
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import com.ibm.di.api.APIEngine;
 import com.ibm.di.api.DIException;

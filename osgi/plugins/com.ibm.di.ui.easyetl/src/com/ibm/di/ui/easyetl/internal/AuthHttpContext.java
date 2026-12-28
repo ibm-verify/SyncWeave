@@ -20,25 +20,23 @@ import javax.naming.directory.Attribute;
 import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.InitialLdapContext;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import javax.servlet.http.Cookie;
 
 import org.osgi.service.http.HttpContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/* 
+/*
 ISDIDEV-552
-PropertiesFile ->  
+PropertiesFile ->
 to update the property value in solution.prop file during runtime
 */
 import com.ibm.di.util.PropertiesFile;
 
-import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
-
-public class AuthHttpContext extends LocalApiAuthHttpContext {
+public class AuthHttpContext implements HttpContext {
 	
 	public final static String PROP_DASHBOARD_AUTH = "dashboard.auth";
 	public final static String PROP_DASHBOARD_AUTH_WELCOME = "dashboard.auth.welcome.message";
@@ -89,8 +87,17 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 	
 	private Dictionary<Object, Object> props;
 
+	/** The default HttpContext for resource/MIME-type delegation. */
+	private final HttpContext localDefaultHttpContext;
+
+	/** Wired by AppActivator; typed Object to avoid cross-bundle import. */
+	private volatile Object apiService;
+
+	private static final String MAX_AGE_PROPERTY = "sdi.maxAge";
+	private Integer sessionMaxAge = 3 * 60;
+
 	public AuthHttpContext(HttpContext defaultHttpContext, Dictionary<Object, Object> props) {
-		super(defaultHttpContext, props);
+		this.localDefaultHttpContext = defaultHttpContext;
 
 		Object propVal = props.get(PROP_DASHBOARD_AUTH);
 		this.authEnabled = Boolean.parseBoolean(propVal != null ? propVal.toString() : null);
@@ -141,6 +148,46 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 			ldapGroupUrl = propVal;
 	}
 	
+	/** Accept the server API service. Typed as Object to avoid cross-bundle import. */
+	public synchronized void setApiService(Object srvc) {
+		this.apiService = srvc;
+	}
+
+	@Override
+	public String getMimeType(String name) {
+		return localDefaultHttpContext != null ? localDefaultHttpContext.getMimeType(name) : null;
+	}
+
+	@Override
+	public java.net.URL getResource(String name) {
+		return localDefaultHttpContext != null ? localDefaultHttpContext.getResource(name) : null;
+	}
+
+	protected void setMaxAge(HttpSession session) {
+		session.setAttribute(MAX_AGE_PROPERTY,
+				Long.valueOf(java.time.Instant.now().getEpochSecond() + sessionMaxAge));
+	}
+
+	protected boolean sessionHasExpired(HttpSession session) {
+		Object maxAgeObj = session.getAttribute(MAX_AGE_PROPERTY);
+		if (maxAgeObj == null) {
+			setMaxAge(session);
+			return false;
+		}
+		return ((Long) maxAgeObj) < java.time.Instant.now().getEpochSecond();
+	}
+
+	protected void invalidateSession(HttpServletResponse response, HttpSession session) {
+		if (session != null) {
+			Cookie cookie = new Cookie("SDISessionID", "");
+			cookie.setMaxAge(0);
+			cookie.setPath("/");
+			cookie.setHttpOnly(true);
+			response.addCookie(cookie);
+			session.setAttribute(MAX_AGE_PROPERTY, Long.valueOf(0L));
+		}
+	}
+
 	/**
 	 * Refresh values from java.lang.System.Properties.
 	 * This allows the values to be changed dynamically.

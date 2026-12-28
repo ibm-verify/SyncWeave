@@ -1,7 +1,7 @@
 # SyncWeave — Sanity & Unit Test Guide
 
 **Prerequisites:** A successful `ant package package_unit_tests` build
-(see [`docs/syncweave_local_build_steps.md`](syncweave_local_build_steps.md))
+(see [`docs/syncweave_local_env_and_build_steps.md`](syncweave_local_env_and_build_steps.md))
 
 ---
 
@@ -37,7 +37,7 @@ If you have already sourced the build environment, skip to [Step A](#step-a--bui
 Or manually:
 
 ```bash
-export JAVA_HOME=<BUILD_HOME>/SyncWeave/adks/ibm/jdk/jdk-21.0.12+8
+export JAVA_HOME=<BUILD_HOME>/SyncWeave/adks/ibm/jdk/jdk-21.0.13.10
 export PATH=$JAVA_HOME/bin:$PATH
 export TOOLS_HOME=<BUILD_HOME>/SyncWeave/tools
 export ANT_HOME=<BUILD_HOME>/ant/apache-ant-1.10.17

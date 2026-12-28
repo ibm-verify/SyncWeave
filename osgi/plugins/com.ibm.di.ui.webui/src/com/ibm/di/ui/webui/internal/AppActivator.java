@@ -9,11 +9,12 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
+import javax.servlet.Servlet;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.http.HttpContext;
@@ -21,12 +22,8 @@ import org.osgi.service.http.HttpService;
 import org.osgi.service.http.NamespaceException;
 
 import com.ibm.di.api.connection.IServerAPIConnectionService;
-import com.ibm.di.ui.webui.internal.tdi.TDIAuthHttpContext;
-import com.ibm.di.ui.webui.internal.tdi.TDIServletAppliation;
-import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
 import com.ibm.di.web.common.internal.auth.WebSecuritySettings;
 import com.ibm.di.web.common.internal.jaxrs.JaxRsInitializableServlet;
-import com.ibm.di.web.common.internal.jaxrs.JaxRsServlet;
 
 public class AppActivator {
 
@@ -38,19 +35,19 @@ public class AppActivator {
 
 	// public static final L10N L10N = new L10N(FrameworkUtil.getBundle(AppActivator.class));
 
-	private LocalApiAuthHttpContext localAuthCtx;
+	private AuthHttpContext localAuthCtx;
 
 	private HttpService httpSrvc;
 
 	private IServerAPIConnectionService apiSrvc;
 
-	private TDIAuthHttpContext tdiAuthCtx;
+	private com.ibm.di.ui.webui.internal.tdi.TDIAuthHttpContext tdiAuthCtx;
 
 	@SuppressWarnings("unused")
 	private synchronized void activate(ComponentContext cc) throws ServletException, NamespaceException {
 
-		HttpContext ctx = getHttpContext();
-		boolean enabled = Boolean.valueOf(System.getProperty("dashboard.on", "false"));
+		HttpContext ctx = (HttpContext) getHttpContext();
+		boolean enabled = Boolean.valueOf(System.getProperty("dashboard.on", "true"));
 		if(enabled) {
 			// create this servlet because it will automatically send an
 			// initialization request, otherwise use the RestServlet instead.
@@ -60,18 +57,19 @@ public class AppActivator {
 			servlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
 
 			httpSrvc.registerResources("/fds/static", "/static", ctx);
-			httpSrvc.registerServlet("/fds", servlet, null, ctx);
+			httpSrvc.registerServlet("/fds", (Servlet) servlet, null, ctx);
 		}
 		
 		enabled = Boolean.valueOf(System.getProperty("tdiservlet.on", "true"));
 		String url = System.getProperty("tdiservlet.url", "/tdi");
 		if(enabled) {
-			JaxRsInitializableServlet tdiservlet = new JaxRsInitializableServlet(new TDIServletAppliation());
+			JaxRsInitializableServlet tdiservlet = new JaxRsInitializableServlet(
+					new com.ibm.di.ui.webui.internal.tdi.TDIServletAppliation());
 			
 			// Set attribute before registration to avoid ServletConfig timing issue
 			tdiservlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
 			
-			httpSrvc.registerServlet(url, tdiservlet, null, getTDIHttpContext());
+			httpSrvc.registerServlet(url, (Servlet) tdiservlet, null, (HttpContext) getTDIHttpContext());
 		}
 
 		final String webroot = System.getProperty("tdiservlet.files", "");
@@ -81,7 +79,6 @@ public class AppActivator {
 				protected void doGet(HttpServletRequest req,
 						HttpServletResponse resp) throws ServletException,
 						IOException {
-					// TODO Auto-generated method stub
 					File file = new File(webroot + req.getPathInfo());
 
 					if (!file.getCanonicalPath().equals(file.getAbsolutePath())) {
@@ -104,11 +101,7 @@ public class AppActivator {
 				}
 				
 			};
-			httpSrvc.registerServlet("/www", fileservlet, null, getTDIHttpContext());
-			// Note: fileservlet is a plain HttpServlet, not JaxRsInitializableServlet
-			// It will be initialized by the container before we can access ServletContext
-			// This setAttribute call will fail - need to handle differently if needed
-			fileservlet.getServletContext().setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
+			httpSrvc.registerServlet("/www", (Servlet) fileservlet, null, (HttpContext) getTDIHttpContext());
 		}
 		
 	}
@@ -121,7 +114,9 @@ public class AppActivator {
 	@SuppressWarnings("unused")
 	private synchronized void bind(IServerAPIConnectionService srvc) {
 		apiSrvc = srvc;
-		getHttpContext().setServerAPIConnectionService(srvc);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(srvc);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -131,10 +126,12 @@ public class AppActivator {
 
 	@SuppressWarnings("unused")
 	private synchronized void unbind(IServerAPIConnectionService srvc) {
-		getHttpContext().setServerAPIConnectionService(null);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(null);
+		}
 	}
 
-	private LocalApiAuthHttpContext getHttpContext() {
+	private AuthHttpContext getHttpContext() {
 		if (localAuthCtx == null) {
 			localAuthCtx = new AuthHttpContext(httpSrvc.createDefaultHttpContext(), WebSecuritySettings.getSharedProperties());
 		}
@@ -142,9 +139,10 @@ public class AppActivator {
 		return localAuthCtx;
 	}
 
-	private LocalApiAuthHttpContext getTDIHttpContext() {
+	private com.ibm.di.ui.webui.internal.tdi.TDIAuthHttpContext getTDIHttpContext() {
 		if (tdiAuthCtx == null) {
-			tdiAuthCtx = new TDIAuthHttpContext(httpSrvc.createDefaultHttpContext(), WebSecuritySettings.getSharedProperties());
+			tdiAuthCtx = new com.ibm.di.ui.webui.internal.tdi.TDIAuthHttpContext(
+					httpSrvc.createDefaultHttpContext(), WebSecuritySettings.getSharedProperties());
 		}
 
 		return tdiAuthCtx;

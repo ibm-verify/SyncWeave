@@ -639,7 +639,8 @@
 		<!-- Note: the skip.me files are skipped as they are only provided there to avoid CMVC flaw
 		     of not working with empty directories, e.g. src, but they are needed by the eclipse builder.
 			 This workaround will become useless once TDI source is spread out in OSGi bundles -->
-			<fileset dir="${project.root.osgi}/plugins" includes="*/**" excludes="*/src/skip.me" />
+			<!-- bin/ holds IDE-compiled classes (untracked); never feed them to the PDE build, they may be stale or contain "Unresolved compilation problems" stubs -->
+			<fileset dir="${project.root.osgi}/plugins" includes="*/**" excludes="*/src/skip.me,*/bin/**" />
 		</copy>
 
 		<!-- expand the Dojo release into com.ibm.di.ui.easyetl/static -->
@@ -899,6 +900,7 @@
 			<include name="org.eclipse.jetty.servlet-api.jar" />
 			<!-- servlet API -->
 			<include name="jakarta.servlet-api.jar" />
+			<include name="org.apache.felix.http.wrappers*.jar" />
 		</fileset>
 	</copy>
 	<echo message="Jetty bundles copied successfully" />
@@ -910,19 +912,19 @@
 			<include name="jackson.annotations.jar" />
 			<include name="jackson.core.jar" />
 			<include name="jackson.databind.jar" />
-			<include name="jackson-jaxrs-base.jar" />
-			<include name="jackson-jaxrs-json-provider.jar" />
-			<include name="jackson-module-jaxb-annotations.jar" />
+			<include name="com.fasterxml.jackson.jakarta.rs.jackson-jakarta-rs-base_2.23.0.jar" />
+			<include name="com.fasterxml.jackson.jakarta.rs.jackson-jakarta-rs-json-provider_2.23.0.jar" />
+			<include name="com.fasterxml.jackson.module.jackson-module-jakarta-xmlbind-annotations_2.23.0.jar" />
 		</fileset>
 	</copy>
 	<echo message="Jackson OSGi bundles copied successfully" />
 	
-	<!-- Copy JAX-RS API and JPA API OSGi bundles required for JAX-RS 2.1 support -->
+	<!-- Copy JAX-RS API and JPA API OSGi bundles required for JAX-RS 3.1 support -->
 	<echo message="Copying JAX-RS API and JPA API OSGi bundles to embedded directory..." />
 	<copy todir="${project.root.export.osgi.embedded}" overwrite="true">
 		<fileset dir="${project.root.export.osgi.runtime}">
-			<include name="javax.ws.rs-api.jar" />
-			<include name="javax.persistence-api.jar" />
+			<include name="jakarta.ws.rs-api.jar" />
+			<include name="jakarta.persistence-api.jar" />
 		</fileset>
 	</copy>
 	<echo message="JAX-RS API and JPA API OSGi bundles copied successfully" />
@@ -943,8 +945,8 @@
 	<echo message="Copying supporting dependency OSGi bundles to embedded directory..." />
 	<copy todir="${project.root.export.osgi.embedded}" overwrite="true">
 		<fileset dir="${project.root.export.osgi.runtime}">
-			<include name="javax.annotation-api.jar" />
-			<include name="javax.inject.jar" />
+			<include name="jakarta.annotation-api.jar" />
+			<include name="jakarta.inject-api.jar" />
 			<include name="javassist.jar" />
 		</fileset>
 	</copy>
@@ -958,6 +960,15 @@
 		</fileset>
 	</copy>
 	<echo message="Wink common OSGi bundle copied successfully" />
+
+	<!-- Copy jakarta.xml.bind OSGi wrapper bundle to embedded directory -->
+	<echo message="Copying jakarta.xml.bind OSGi wrapper bundle to embedded directory..." />
+	<copy todir="${project.root.export.osgi.embedded}" overwrite="true">
+		<fileset dir="${project.root.export.osgi.runtime}">
+			<include name="jakarta.xml.bind.jar" />
+		</fileset>
+	</copy>
+	<echo message="jakarta.xml.bind OSGi bundle copied successfully" />
 
 	</target>
 
@@ -993,7 +1004,8 @@
 			<fileset refid="root.jaxb_fileset" />
 			<fileset refid="root.javassist_fileset" />
 			<fileset refid="root.servlet_fileset" />
-			
+			<fileset refid="root.javax_shims_fileset" />
+			<fileset refid="root.felix_wrappers_fileset" />
 		</copy>
 
 		<copy todir="${project.root.export.osgi.runtime}">
@@ -1021,8 +1033,8 @@
 				<attribute name="Export-Package"
 					value="org.apache.wink.common.annotations;version=&quot;1.0.0&quot;,org.apache.wink.common.categories;version=&quot;1.0.0&quot;,org.apache.wink.common.model;version=&quot;1.0.0&quot;,org.apache.wink.common.model.atom;version=&quot;1.0.0&quot;,org.apache.wink.common.model.app;version=&quot;1.0.0&quot;,org.apache.wink.common.model.synd;version=&quot;1.0.0&quot;,org.apache.wink.common.model.multipart;version=&quot;1.0.0&quot;" />
 				<attribute name="Import-Package"
-					value="javax.xml.bind,
-						javax.xml.bind.annotation"/>
+					value="jakarta.xml.bind,
+						jakarta.xml.bind.annotation"/>
 				<attribute name="DynamicImport-Package" value="*"/>
 				<attribute name="Main-Class" value="com.ibm.jaxrs.VersionInfo"/>
 			</manifest>
@@ -1052,6 +1064,34 @@
 			</manifest>
 		</jar>
 		
+		<!-- Wrap jakarta.xml.bind-api-4.0.2.jar into a real OSGi bundle that exports
+		     jakarta.xml.bind at 4.0.2.  This satisfies all bundle
+		     Import-Package: jakarta.xml.bind;version="[4.0,5.0)" constraints. -->
+		<echo message="Wrapping jakarta.xml.bind-api-4.0.2.jar into jakarta.xml.bind OSGi bundle..." />
+
+		<pathconvert property="jaxb.api.jar.path">
+			<fileset refid="root.jaxb_fileset" />
+		</pathconvert>
+
+		<jar destfile="${project.root.export.osgi.runtime}/jakarta.xml.bind.jar">
+			<zipfileset src="${jaxb.api.jar.path}" />
+
+			<manifest>
+				<attribute name="Manifest-Version" value="1.0"/>
+				<attribute name="Bundle-ManifestVersion" value="2"/>
+				<attribute name="Bundle-SymbolicName" value="jakarta.xml.bind"/>
+				<attribute name="Bundle-Name" value="Jakarta JAXB API 4.0 (Wrapped)"/>
+				<attribute name="Bundle-Version" value="4.0.2"/>
+				<attribute name="Bundle-Vendor" value="Eclipse Foundation"/>
+				<attribute name="Bundle-RequiredExecutionEnvironment" value="JavaSE-11"/>
+				<attribute name="Export-Package"
+					value="jakarta.xml.bind;version=&quot;4.0.2&quot;,jakarta.xml.bind.annotation;version=&quot;4.0.2&quot;,jakarta.xml.bind.annotation.adapters;version=&quot;4.0.2&quot;,jakarta.xml.bind.attachment;version=&quot;4.0.2&quot;,jakarta.xml.bind.helpers;version=&quot;4.0.2&quot;,jakarta.xml.bind.util;version=&quot;4.0.2&quot;"/>
+				<attribute name="Import-Package"
+					value="javax.xml.namespace,javax.xml.parsers,javax.xml.transform,org.w3c.dom,org.xml.sax"/>
+				<attribute name="DynamicImport-Package" value="*"/>
+			</manifest>
+		</jar>
+
 		<copy todir="${project.root.export.osgi.runtime}">
 			<fileset refid="root.slf4j_fileset" />
 			<mapper refid="osgi.3rdparty.plugins.name.normalizer" />

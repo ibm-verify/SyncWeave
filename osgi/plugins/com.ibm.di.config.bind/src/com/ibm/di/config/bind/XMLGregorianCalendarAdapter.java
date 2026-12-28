@@ -8,7 +8,7 @@ package com.ibm.di.config.bind;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 
-import javax.xml.bind.annotation.adapters.XmlAdapter;
+import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
@@ -44,7 +44,7 @@ public class XMLGregorianCalendarAdapter extends XmlAdapter<XMLGregorianCalendar
 	 * (non-Javadoc)
 	 * 
 	 * @see
-	 * javax.xml.bind.annotation.adapters.XmlAdapter#marshal(java.lang.Object)
+	 * jakarta.xml.bind.annotation.adapters.XmlAdapter#marshal(java.lang.Object)
 	 */
 	@Override
 	public XMLGregorianCalendar marshal(Long v) throws Exception {
@@ -55,7 +55,7 @@ public class XMLGregorianCalendarAdapter extends XmlAdapter<XMLGregorianCalendar
 	 * (non-Javadoc)
 	 * 
 	 * @see
-	 * javax.xml.bind.annotation.adapters.XmlAdapter#unmarshal(java.lang.Object)
+	 * jakarta.xml.bind.annotation.adapters.XmlAdapter#unmarshal(java.lang.Object)
 	 */
 	@Override
 	public Long unmarshal(XMLGregorianCalendar v) throws Exception {

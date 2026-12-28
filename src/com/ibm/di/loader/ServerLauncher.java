@@ -208,34 +208,38 @@ public class ServerLauncher {
 	 * solution directory before they have been created.
 	 * @param installDirFile 
 	 */
-	private static void setLog4jConfigPath(File installDirFile ) {
+	private static void setLog4jConfigPath(File installDirFile) {
 		String prop = System.getProperty("log4j2.configurationFile");
 		try {
-			if (prop == null) {
-				System.setProperty("log4j2.configurationFile", installDirFile.toURI().toURL() + "/etc/ce-log4j2.xml");
+			if (prop == null || prop.trim().isEmpty()) {
+				System.setProperty("log4j2.configurationFile", installDirFile.toURI().toURL() + "etc/ce-log4j2.xml");
 				return;
 			}
-			
-			// Handle both relative format (file:etc/...) and absolute format (file:/path/to/etc/...)
-			if (prop.startsWith("file:") && !prop.startsWith("file:///")) {
-				// Relative path format: file:etc/...
-				if (prop.startsWith("file:etc")) {
-					File f = new File(prop.substring(5));
-					//ISDISUP-121
-					if (!f.exists())
-						System.setProperty("log4j2.configurationFile", installDirFile.toURI().toURL() + prop.substring(5));
-					else{
-						String solDir = System.getenv("TDI_SOLDIR");
-						if (solDir.startsWith("."))
-							solDir = System.getProperty("user.dir");
-						File solDirFile = new File(solDir);
-						System.setProperty("log4j2.configurationFile", solDirFile.toURI().toURL() + prop.substring(5));
+
+			String path = prop.trim();
+			if (path.startsWith("file:///./")) {
+				path = "etc" + path.substring("file:///./etc".length());
+			} else if (path.startsWith("file:")) {
+				path = path.substring(5);
+			}
+
+			// Handle relative path formats: etc/..., etc\..., ./etc/..., .\etc\...
+			if (path.startsWith("etc/") || path.startsWith("etc\\") || path.startsWith("./etc/") || path.startsWith(".\\etc\\")) {
+				String relPath = (path.startsWith("./") || path.startsWith(".\\")) ? path.substring(2) : path;
+				relPath = relPath.replace('\\', '/');
+				File f = new File(relPath);
+				if (!f.exists()) {
+					System.setProperty("log4j2.configurationFile", installDirFile.toURI().toURL() + relPath);
+				} else {
+					String solDir = System.getenv("TDI_SOLDIR");
+					if (solDir == null || solDir.trim().isEmpty() || solDir.startsWith(".")) {
+						solDir = System.getProperty("user.dir");
 					}
+					File solDirFile = new File(solDir);
+					System.setProperty("log4j2.configurationFile", solDirFile.toURI().toURL() + relPath);
 				}
 			}
-			// If it's already an absolute file:/// URI, leave it as is
-			
-		} catch (MalformedURLException e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 	}

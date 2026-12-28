@@ -441,7 +441,8 @@ public abstract class BaseEditor extends EditorPart implements MetamergeConfigCh
 						restoreBackup(backupCopy, resource);
 				} else if (getEditorSnapshot(resource).exists()) {
 					IFile snap = getEditorSnapshot(resource);
-					String ts = new Date(snap.getModificationStamp()).toString();
+					// getModificationStamp() is a change counter, not a time; use the file's real timestamp
+					String ts = new Date(snap.getLocalTimeStamp()).toString();
 					String msg = Messages.getMessage("BaseEditor.snapshot", ts);
 					if (MessageDialog.openQuestion(getSite().getShell(), Messages.getString("perspective.name.0"), msg)) {
 						restoreBackup(TDIConfigurationFile.load(snap), resource);

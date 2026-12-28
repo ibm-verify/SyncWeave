@@ -9,13 +9,13 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import javax.servlet.ServletContext;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Request;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.UriInfo;
+import jakarta.servlet.ServletContext;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Request;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
 
 import org.apache.wink.common.annotations.Workspace;
 import org.apache.wink.common.categories.Categories;
@@ -48,7 +48,7 @@ import com.ibm.di.tp.server.util.SCMPUtils;
  * 
  * @since 7.1
  */
-@Workspace(workspaceTitle = "Security Verify Directory Integrator Workspace", collectionTitle = "Connectivity Providers Collection")
+@Workspace(workspaceTitle = "Verify Directory Integrator Workspace", collectionTitle = "Connectivity Providers Collection")
 @Path(TPNodeFeed.URL)
 public class TPNodeFeed extends Feed<TPNodeEntry> implements CollectionCategories {
 

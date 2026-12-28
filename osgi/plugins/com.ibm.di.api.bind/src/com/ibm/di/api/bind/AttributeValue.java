@@ -5,11 +5,11 @@
  */
 package com.ibm.di.api.bind;
 
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlType;
-import javax.xml.bind.annotation.XmlValue;
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlType;
+import jakarta.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for AttributeValue complex type.
@@ -27,6 +27,7 @@ import javax.xml.bind.annotation.XmlValue;
  * 
  * 
  */
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "AttributeValue", namespace = "http://www.ibm.com/xmlns/prod/tdi/72/api", propOrder = {
     "value"

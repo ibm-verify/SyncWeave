@@ -7,7 +7,10 @@ Bundle-Vendor: IBM
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Import-Package: com.ibm.di.schema.internal,
  com.ibm.icu.util,
- com.fasterxml.jackson.annotation;version="2.15.2"
+ com.fasterxml.jackson.annotation;version="2.15.2",
+ jakarta.xml.bind;version="[4.0,5.0)",
+ jakarta.xml.bind.annotation;version="[4.0,5.0)",
+ jakarta.xml.bind.annotation.adapters;version="[4.0,5.0)"
 Require-Bundle: com.ibm.di.bundle,
  com.ibm.di.config
 Export-Package: com.ibm.di.config.bind

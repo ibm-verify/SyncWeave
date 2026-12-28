@@ -5,9 +5,9 @@
  */
 package com.ibm.di.api.rest.internal.handler;
 
-import javax.ws.rs.GET;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import com.ibm.di.web.common.atom.AtomText;
 /**

@@ -5,15 +5,16 @@
  */
 package com.ibm.di.api.rest.internal;
 
-import java.util.Enumeration;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
-import com.ibm.di.web.common.atom.AtomText;
-import javax.servlet.ServletContext;
+import javax.servlet.Servlet;
 import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
+import jakarta.servlet.ServletContext;
 
 import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.ComponentContext;
@@ -30,9 +31,7 @@ import com.ibm.di.api.rest.internal.registry.ListenerRegistry;
 import com.ibm.di.api.rest.internal.registry.UserDataRegistry;
 import com.ibm.di.api.rest.internal.util.EnvUtils;
 import com.ibm.di.http.jetty.listener.internal.HttpSessionListenerProvider;
-import com.ibm.di.web.common.internal.auth.LdapAuthHttpContext;
 import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
-import com.ibm.di.web.common.internal.auth.WebSecuritySettings;
 import com.ibm.di.web.common.internal.jaxrs.JaxRsServlet;
 
 /**
@@ -43,7 +42,7 @@ import com.ibm.di.web.common.internal.jaxrs.JaxRsServlet;
  * <b>Note:</b> This class is for internal usage only. Any dependency from the
  * end-user will not be supported. Changes to this class will happen without a
  * warning.
- * 
+ *
  * @since 7.2
  */
 public class ServerActivator {
@@ -56,58 +55,56 @@ public class ServerActivator {
 
 	private static final Logger log = LoggerFactory.getLogger(ServerActivator.class);
 
-	private LocalApiAuthHttpContext localAuthCtx;
+	private RestAuthHttpContext localAuthCtx;
 
 	private HttpService httpSrvc;
 
 	private IServerAPIConnectionService apiSrvc;
 
-	private HttpServlet servlet;
+	private JaxRsServlet servlet;
 
 	private static Properties ctxConf;
 
 	private ServiceRegistration sessionCleanerReg;
-	
+
 	private static boolean useLdapAuth = true;
-	
-	private LdapAuthHttpContext ldapAuthCtx;
 
 	@SuppressWarnings("unused")
 	private synchronized void activate(ComponentContext cc) throws ServletException, NamespaceException, DIException {
 		HttpContext ctx = getHttpContext();
 
 		servlet = new JaxRsServlet(new RestApplication());
-		
+
 		// Set attributes before registration - servlet will apply them after init
-		if (servlet instanceof JaxRsServlet) {
-			JaxRsServlet jaxrsServlet = (JaxRsServlet) servlet;
-			jaxrsServlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
-			jaxrsServlet.setAttribute(UserDataRegistry.class.getName(), new UserDataRegistry());
-			jaxrsServlet.setAttribute(ListenerRegistry.class.getName(), new ListenerRegistry());
-			
-			// Set callback to complete registrations after servlet initialization
-			final JaxRsServlet finalServlet = jaxrsServlet;
-			final ComponentContext finalCc = cc;
-			jaxrsServlet.setPostInitCallback(new Runnable() {
-				public void run() {
-					try {
-						ServletContext servletContext = finalServlet.getServletContext();
-						sessionCleanerReg = finalCc.getBundleContext().registerService(
-							HttpSessionListenerProvider.class.getCanonicalName(),
-							new SessionCleaner(servletContext), null);
-						servletContext.setAttribute(ListenerFactory.class.getName(),
-							new ListenerFactory(EnvUtils.getServerApiConnection(servletContext), servletContext));
-						servletContext.setAttribute(ExecutorService.class.getName(), Executors.newCachedThreadPool());
-					} catch (DIException e) {
-						log.error("Failed to complete servlet initialization", e);
-						throw new RuntimeException("Failed to initialize REST API servlet", e);
-					}
+		servlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
+		servlet.setAttribute(UserDataRegistry.class.getName(), new UserDataRegistry());
+		servlet.setAttribute(ListenerRegistry.class.getName(), new ListenerRegistry());
+
+		// Set callback to complete registrations after servlet initialization.
+		// The servlet context is passed as Object (a jakarta.servlet.ServletContext
+		// wrapping the javax HttpService context).
+		final ComponentContext finalCc = cc;
+		servlet.setServletContextCallback(new Consumer<Object>() {
+			public void accept(Object ctx) {
+				ServletContext servletContext = (ServletContext) ctx;
+				sessionCleanerReg = finalCc.getBundleContext().registerService(
+					HttpSessionListenerProvider.class.getCanonicalName(),
+					new SessionCleaner(servletContext), null);
+				servletContext.setAttribute(ExecutorService.class.getName(), Executors.newCachedThreadPool());
+				// ListenerFactory requires a live IServerAPIConnection; build it now
+				// but tolerate a transient failure — EnvUtils.getListenerFactory() will
+				// retry lazily on the first real request.
+				try {
+					servletContext.setAttribute(ListenerFactory.class.getName(),
+						new ListenerFactory(EnvUtils.getServerApiConnection(servletContext), servletContext));
+				} catch (DIException e) {
+					log.warn("ListenerFactory could not be created during init; will retry on first request");
 				}
-			});
-		}
+			}
+		});
 
 		String restContextRoot = System.getProperty("api.rest.contextRoot", "/rest");
-		httpSrvc.registerServlet(restContextRoot, servlet, null, ctx);
+		httpSrvc.registerServlet(restContextRoot, (Servlet) servlet, null, ctx);
 
 		log.info(AppConstants.L10N.getString("REST.API.SERVER.ACTIVE"));
 	}
@@ -120,7 +117,9 @@ public class ServerActivator {
 	@SuppressWarnings("unused")
 	private synchronized void bind(IServerAPIConnectionService srvc) {
 		apiSrvc = srvc;
-		getHttpContext().setServerAPIConnectionService(srvc);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(srvc);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -131,7 +130,21 @@ public class ServerActivator {
 
 	@SuppressWarnings("unused")
 	private synchronized void unbind(IServerAPIConnectionService srvc) {
-		getHttpContext().setServerAPIConnectionService(null);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(null);
+		}
+	}
+
+	@SuppressWarnings("unused")
+	private synchronized void bindServiceLocatorGenerator(Object generator) {
+		// This method exists solely to create a dependency on ServiceLocatorGenerator.
+		// The activator won't start until SPI Fly has registered this service,
+		// ensuring HK2 is ready before Jersey initialises.
+	}
+
+	@SuppressWarnings("unused")
+	private synchronized void unbindServiceLocatorGenerator(Object generator) {
+		// No-op
 	}
 
 	@SuppressWarnings("unused")
@@ -141,18 +154,17 @@ public class ServerActivator {
 		log.info(AppConstants.L10N.getString("REST.API.SERVER.INACTIVE"));
 	}
 
-	private LocalApiAuthHttpContext getHttpContext() {
-		if(useLdapAuth) {
-			if(ldapAuthCtx == null) {
-				ldapAuthCtx = new LdapAuthHttpContext(httpSrvc.createDefaultHttpContext(), WebSecuritySettings.getSharedProperties());
+	private HttpContext getHttpContext() {
+		if (localAuthCtx == null) {
+			Dictionary<Object, Object> props = new Hashtable<>();
+			Properties p = getProperties();
+			for (String key : p.stringPropertyNames()) {
+				props.put(key, p.getProperty(key));
 			}
-			return ldapAuthCtx;
-		} else {
-			if (localAuthCtx == null) {
-				localAuthCtx = new LocalApiAuthHttpContext(httpSrvc.createDefaultHttpContext(), getProperties());
-			}
-			return localAuthCtx;
+			localAuthCtx = new RestAuthHttpContext(
+				httpSrvc.createDefaultHttpContext(), props);
 		}
+		return localAuthCtx;
 	}
 
 	private static synchronized Properties getProperties() {
@@ -165,31 +177,4 @@ public class ServerActivator {
 		}
 		return ctxConf;
 	}
-	
-	/*
-	private static synchronized Properties getDashboardProperties() {
-		if (ctxConf == null) {
-			ctxConf = new Properties();
-			ctxConf.setProperty(LocalApiAuthHttpContext.PROP_AUTH, System.getProperty("dashboard.auth", "true"));
-			ctxConf.setProperty(LocalApiAuthHttpContext.PROP_AUTH_REALM, System.getProperty("api.rest.auth.realm",
-					"Security Verify Directory Integrator ReST Server API"));
-			ctxConf.setProperty(LocalApiAuthHttpContext.PROP_ATTACH_SESSION, "true");
-			
-			ctxConf.setProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH, System.getProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH, "true"));
-			ctxConf.setProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_LOCALHOST, System.getProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_LOCALHOST, LdapAuthHttpContext.authTypeNone));
-			ctxConf.setProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_REMOTE, System.getProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_REMOTE, LdapAuthHttpContext.authTypeNotAllowed));
-			ctxConf.setProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_LDAP_URL, System.getProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_LDAP_URL, "ldap://localhost:389"));
-			ctxConf.setProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_LDAP_GROUP, System.getProperty(LdapAuthHttpContext.PROP_DASHBOARD_AUTH_LDAP_GROUP, ""));
-			
-			for(Enumeration<Object> en = System.getProperties().keys(); en.hasMoreElements(); ) {
-				String key = en.nextElement().toString();
-				if(key.startsWith("dashboard.auth.user.")) {
-					ctxConf.setProperty(key, System.getProperty(key));
-					System.setProperty(key, "");
-				}
-			}
-		}
-		return ctxConf;
-	}
-	*/
 }

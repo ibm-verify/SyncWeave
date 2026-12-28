@@ -160,11 +160,47 @@ if [ -d $dst/eclipsece ] ; then
 fi
 
 # On MacOS we also need to massage the location of the miadmin binary.
+# The eclipse.brand assemble step flattens Eclipse.app/Contents into the
+# archive root, so the launcher arrives at MacOS/miadmin (a sibling of
+# miadmin.app/) rather than inside miadmin.app/Contents/MacOS/.  Create
+# the Contents/MacOS directory before moving the binary into it.
 eclipse_root=$dst/ce/eclipsece
 if [ `uname` = "Darwin" -a -d $eclipse_root ] ; then
-    mv $eclipse_root/MacOS/miadmin $eclipse_root/miadmin.app/Contents/MacOS
+    mkdir -p $eclipse_root/miadmin.app/Contents/MacOS
+    mv $eclipse_root/MacOS/miadmin $eclipse_root/miadmin.app/Contents/MacOS/miadmin
     rm -rf $eclipse_root/MacOS
     chmod 755 $eclipse_root/miadmin.app/Contents/MacOS/miadmin
+
+    # Copy Info.plist into the .app bundle so NSBundle can resolve the install
+    # area correctly when miadmin.app is launched via Finder or LaunchServices.
+    cp $eclipse_root/Info.plist $eclipse_root/miadmin.app/Contents/Info.plist
+
+    # Write miadmin.ini so the Eclipse C launcher finds its companion shared
+    # library regardless of how the .app is started (ibmditk, Finder, or open).
+    # The path is relative: 3 levels up from Contents/MacOS/ lands at eclipsece/.
+    launcher_so=`ls $eclipse_root/plugins/org.eclipse.equinox.launcher.cocoa.macosx.aarch64_*/eclipse_*.so 2>/dev/null | head -1`
+    if [ -z "$launcher_so" ] ; then
+        launcher_so=`ls $eclipse_root/plugins/org.eclipse.equinox.launcher.cocoa.macosx.x86_64_*/eclipse_*.so 2>/dev/null | head -1`
+    fi
+    if [ -n "$launcher_so" ] ; then
+        # Convert to a path relative to Contents/MacOS/
+        rel_so=`echo "$launcher_so" | sed "s|$eclipse_root/|../../../|"`
+        printf -- '--launcher.library\n%s\n-vmargs\n-DTDI_HOME_DIR=../../../..\n' "$rel_so" \
+            > $eclipse_root/miadmin.app/Contents/MacOS/miadmin.ini
+    fi
+
+    # The native launcher cannot locate the splash image inside the plugin jar
+    # (and cannot find plugins/ from within miadmin.app), so extract it next to
+    # the plugins and let ibmditk pass its absolute path via -showsplash.
+    rcp_jar=`ls $eclipse_root/plugins/com.ibm.tdi.rcp_*.jar 2>/dev/null | head -1`
+    if [ -n "$rcp_jar" ] ; then
+        unzip -p "$rcp_jar" splash.bmp > $eclipse_root/splash.bmp 2>/dev/null
+
+        # Dock/Finder icon referenced by CFBundleIconFile (Eclipse.icns) in Info.plist.
+        mkdir -p $eclipse_root/miadmin.app/Contents/Resources
+        unzip -p "$rcp_jar" icons/Eclipse.icns \
+            > $eclipse_root/miadmin.app/Contents/Resources/Eclipse.icns 2>/dev/null
+    fi
 
     # We also want to correct the default workspace location.
     echo "osgi.instance.area.default=$dst/workspace" \

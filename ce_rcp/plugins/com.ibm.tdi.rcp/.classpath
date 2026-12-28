@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry excluding="com/ibm/di/transform/|com/ibm/tdi/eclipse/widget/attribute/ClassicSimpleAttributeMapItem.java|com/ibm/tdi/eclipse/widget/attribute/CompoundAttributeMap.java|com/ibm/tdi/eclipse/widget/attribute/TransformationConfigUI.java|com/ibm/tdi/eclipse/widget/attribute/ClassicAttributeMapItem.java|com/ibm/tdi/eclipse/widget/attribute/ClassicAttributeMap.java|com/ibm/tdi/eclipse/widget/ConnectorWidget2.java|com/ibm/tdi/eclipse/server/ServerConnection.java|com/ibm/tdi/eclipse/server/ServerEventListener.java" kind="src" path="src"/>
-	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/log4j-1.2-api-2.25.4.jar"/>
-	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/log4j-api-2.25.4.jar"/>
-	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/log4j-core-2.25.4.jar"/>
+	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/log4j-1.2-api-2.26.1.jar"/>
+	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/log4j-api-2.26.1.jar"/>
+	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/log4j-core-2.26.1.jar"/>
 	<classpathentry exported="true" kind="lib" path="jars/3rdparty/others/mail.jar"/>
 	<classpathentry exported="true" kind="lib" path="jars/3rdparty/IBM/axis2/xalan-2.7.3.jar"/>
 	<classpathentry exported="true" kind="lib" path="jars/3rdparty/IBM/axis2/xercesImpl-2.12.2.jar"/>

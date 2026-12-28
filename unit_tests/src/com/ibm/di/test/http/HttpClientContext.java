@@ -1,7 +1,7 @@
 package com.ibm.di.test.http;
 
-import javax.servlet.ServletContext;
-import javax.servlet.ServletInputStream;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletInputStream;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;

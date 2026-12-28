@@ -9,15 +9,14 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBElement;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
-import javax.xml.bind.PropertyException;
-import javax.xml.bind.Unmarshaller;
-import javax.xml.bind.Validator;
-import javax.xml.bind.annotation.XmlElementDecl;
-import javax.xml.bind.annotation.XmlRegistry;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBElement;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.PropertyException;
+import jakarta.xml.bind.Unmarshaller;
+import jakarta.xml.bind.annotation.XmlElementDecl;
+import jakarta.xml.bind.annotation.XmlRegistry;
 import javax.xml.namespace.QName;
 
 import org.w3c.dom.Element;
@@ -332,12 +331,7 @@ public class ObjectFactory {
 					new Class<?>[] { Marshaller.class }, new MultiHomedSchemaAwareMarshaller(ctx.createMarshaller()));
 
 			@Override
-			public Validator createValidator() throws JAXBException {
-				return ctx.createValidator();
-			}
-
-			@Override
-			public Unmarshaller createUnmarshaller() throws JAXBException {
+				public Unmarshaller createUnmarshaller() throws JAXBException {
 				return ctx.createUnmarshaller();
 			}
 

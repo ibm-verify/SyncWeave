@@ -15,11 +15,11 @@ import java.util.Set;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-import javax.xml.bind.JAXBElement;
-import javax.xml.bind.annotation.XmlElementDecl;
-import javax.xml.bind.annotation.XmlRegistry;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlSeeAlso;
+import jakarta.xml.bind.JAXBElement;
+import jakarta.xml.bind.annotation.XmlElementDecl;
+import jakarta.xml.bind.annotation.XmlRegistry;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlSeeAlso;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo.Id;
 import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
@@ -161,7 +161,7 @@ public class BeanShortNameIdResolver implements TypeIdResolver, ResolvableTypesF
 			cacheLock.writeLock().lock();
 			// some other thread might has already found it until this one
 			// received the writer lock so do the check again.
-			jt = idToType.get(jt);
+			jt = idToType.get(id);
 			if (jt == null) {
 				Class<?> t = typeForId(id);
 				if (t != null) {

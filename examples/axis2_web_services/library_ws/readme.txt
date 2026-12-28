@@ -2,7 +2,7 @@ This example demonstrates the use of Axis2WSServerConnector and Axis2WSClientCom
 
 These files are included in this example:
 	* axis2_library_example.xml (configuration),
-	* library_wsdl2.wsdl (wsdl describing the web service, its according to the WSDL2.0 standard),
+	* library_wsdl.wsdl (wsdl describing the web service, according to the WSDL 1.1 standard),
 	* booklist.csv (a comma-separated file containing author and title values)
 	* readme.txt  (this document).
 
@@ -32,11 +32,11 @@ Some important points concerning the configuration of the two Axis2 components u
   "SecondLibraryService" (it provides the same web service interface but uses SOAP 1.2 binding instead of SOAP 1.1).
   If you choose to make the change you must also modify the "TCP Port" value to 9988 (the port used by the other service).
   Also the Axis2WebServiceClientFunctionComponent's parameters "Service", "Endpoint" and "WSDL URL" must be modified (
-  "SecondLibraryService", "SecondLibraryEndPoint" and "http://localhost:9988/library_wsdl2.wsdl" accordingly).
-  o If Axis2WebServiceServerConnector receives a HTTP GET request it returns the contents of library_wsdl2.wsdl as a response.
+  "SecondLibraryService", "SecondLibraryEndPoint" and "http://localhost:9988/library_wsdl.wsdl" accordingly).
+  o If Axis2WebServiceServerConnector receives a HTTP GET request it returns the contents of library_wsdl.wsdl as a response.
   Otherwise if an HTTP POST request is recived it is parsed and processed normally.
 2. "Axis2WebServiceClientFunctionComponent":
-  o The "WSDL URL" parameter is set to "http://localhost:9998/library_wsdl2.wsdl"; however if  
+  o The "WSDL URL" parameter is set to "http://localhost:9998/library_wsdl.wsdl"; however if  
   Axis2WSServerConnector is not on your machine or uses a different port this parameter must be changed.
 3. The header of the SOAP messages is used for transporting time information. That way, when the client's request is 
   processed and the result is logged, we can see how much time was needed to receive and process the request.

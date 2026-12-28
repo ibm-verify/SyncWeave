@@ -12,10 +12,10 @@ package com.ibm.di.util;
 
 import java.io.*;
 
-import javax.mail.*;
-import javax.mail.event.*;
-import javax.mail.internet.*;
-import javax.activation.*;
+import jakarta.mail.*;
+import jakarta.mail.event.*;
+import jakarta.mail.internet.*;
+import jakarta.activation.*;
 
 public class EMail {
 	@SuppressWarnings("unused")

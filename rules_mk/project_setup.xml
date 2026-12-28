@@ -61,13 +61,13 @@
 
   <!-- Set the version number info for later use in the build.
        Is tied to the version numbering in the CE plugin -->
-  <property name="project.tdi.version"   value="1.0.0"/>
+  <property name="project.tdi.version"   value="1.1.0"/>
 
   <!-- Set the version number info use in the installer executable name.  -->
   <property name="project.tdi.version.installer"   value="10"/>
 
   <!-- Set the value to use in the swgtag files we make -->
-  <property name="project.tdi.swgtag.vers"   value="1.0.0"/>
+  <property name="project.tdi.swgtag.vers"   value="1.1.0"/>
   
   <!-- Set the prefix of all TDI OSGi bundles -->
   <property name="project.tdi.osgi.plugins.prefix" value="com.ibm.di" />
@@ -439,7 +439,7 @@
   <property name="prod_release_id" value="026b16f6b6d74f1b8f3197d862bc23c4"/>
 
   <!-- Ivy information - used to download dependencies. -->
-  <property name="ivy.install.version" value="2.5.2"/>
+  <property name="ivy.install.version" value="2.6.0"/>
   <property name="ivy.jar.dir" value="${project.root}/ivy"/>
   <property name="ivy.jar.file" value="${ivy.jar.dir}/ivy.jar"/>
   <property name="ivy.lib.dir" value="${project.root}/lib/ivy"/>

@@ -14,14 +14,14 @@ import java.io.OutputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.Produces;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.ext.MessageBodyReader;
-import javax.ws.rs.ext.MessageBodyWriter;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.ext.MessageBodyReader;
+import jakarta.ws.rs.ext.MessageBodyWriter;
+import jakarta.ws.rs.ext.Provider;
 
 import com.ibm.di.api.bind.Entry;
 import com.ibm.di.api.bind.Event;
@@ -61,7 +61,7 @@ public class CustomMediaTypeToJaxbJSONProviderDelegator implements MessageBodyRe
 		BeanShortNameIdResolver resolver = new BeanShortNameIdResolver(new Class[] { NamedBinding.class, ComponentDescriptor.class,
 				Entry.class, Listener.class, TransportChannel.class, Event.class, TombstoneData.class }, new Class[] {
 				ObjectFactory.class, com.ibm.di.api.bind.ObjectFactory.class, com.ibm.di.model.descriptor.ObjectFactory.class });
-		provider = new PolymorphicJacksonProvider();
+		provider = new PolymorphicJacksonProvider(resolver, resolver);
 	}
 
 	public long getSize(Object arg0, Class<?> arg1, Type arg2, Annotation[] arg3, MediaType arg4) {

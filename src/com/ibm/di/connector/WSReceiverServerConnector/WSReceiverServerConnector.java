@@ -424,7 +424,7 @@ public class WSReceiverServerConnector extends Connector implements ConnectorInt
 		}
 
 		if (mTagOpEntry) {
-			mSAXParserFactory = SAXParserFactory.newInstance();
+			mSAXParserFactory = com.ibm.di.util.XMLSecurity.harden(SAXParserFactory.newInstance());
 		}
 	}
 
@@ -888,7 +888,7 @@ public class WSReceiverServerConnector extends Connector implements ConnectorInt
 		
 		try {
 			// Parse the SOAP message
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+			DocumentBuilderFactory factory = com.ibm.di.util.XMLSecurity.harden(DocumentBuilderFactory.newInstance());
 			factory.setNamespaceAware(true);
 			DocumentBuilder builder = factory.newDocumentBuilder();
 			Document doc = builder.parse(new ByteArrayInputStream(soapMessage.getBytes("UTF-8")));

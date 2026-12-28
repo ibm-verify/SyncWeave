@@ -56,5 +56,5 @@
 // All binding objects must implement java.lang.Serializable na comply with
 // TDI's coding guidelines.
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://www.ibm.com/xmlns/prod/tdi/72/config", elementFormDefault = javax.xml.bind.annotation.XmlNsForm.QUALIFIED)
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://www.ibm.com/xmlns/prod/tdi/72/config", elementFormDefault = jakarta.xml.bind.annotation.XmlNsForm.QUALIFIED)
 package com.ibm.di.config.bind;

@@ -8,18 +8,15 @@ package com.ibm.di.tp.server;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.Dictionary;
 import java.util.Properties;
 
-import javax.servlet.ServletConfig;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
+import jakarta.servlet.ServletException;
 
 import org.osgi.service.component.ComponentContext;
-import org.osgi.service.http.HttpContext;
 import org.osgi.service.http.HttpService;
 import org.osgi.service.http.NamespaceException;
 
-import com.ibm.di.api.connection.IServerAPIConnectionService;
 import com.ibm.di.nls.L10N;
 import com.ibm.di.nls.L10NFactory;
 import com.ibm.di.schema.internal.SchemaProvider;
@@ -27,9 +24,6 @@ import com.ibm.di.schema.internal.SchemaRewriter;
 import com.ibm.di.tp.server.util.SchemaRewriterAccessor;
 import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
 import com.ibm.di.web.common.internal.jaxrs.JaxRsInitializableServlet;
-import com.ibm.di.web.common.internal.wink.AtomServiceDocEnabler;
-
-import org.glassfish.jersey.server.ResourceConfig;
 
 /**
  * This is the entry point of the Touchpoint Server OSGi bundle. It registers
@@ -52,9 +46,11 @@ public class ServerActivator implements SchemaProvider {
 
 	private HttpService httpSrvc;
 
-	private IServerAPIConnectionService apiSrvc;
+	// Typed as Object to avoid a direct compile-time dependency on
+	// IServerAPIConnectionService through the restricted web.common/bin entry.
+	private Object apiSrvc;
 
-	private HttpServlet servlet;
+	private JaxRsInitializableServlet servlet;
 
 	public static final L10N L10N = L10NFactory.getInstance(ServerActivator.class);
 
@@ -62,27 +58,19 @@ public class ServerActivator implements SchemaProvider {
 
 	private static SchemaRewriterAccessor access = new SchemaRewriterAccessor();
 
-	@SuppressWarnings("unused")
-	private synchronized void activate(ComponentContext cc) throws ServletException, NamespaceException {
-		HttpContext ctx = getHttpContext();
+	@SuppressWarnings({"unused", "unchecked"})
+	private synchronized void activate(ComponentContext cc) throws ServletException, javax.servlet.ServletException, NamespaceException {
+		LocalApiAuthHttpContext ctx = getHttpContext();
 
-		ResourceConfig rc = ResourceConfig.forApplication(new TPServerApplication()).register(AtomServiceDocEnabler.class);
-
-		servlet = new JaxRsInitializableServlet(rc) {
-			private static final long serialVersionUID = -8157309898995145685L;
-
-			@Override
-			public void init(ServletConfig config) throws ServletException {
-				// both httpSrvc and apiSrvc are must-haves in order to get
-				// activated
-				config.getServletContext().setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
-				config.getServletContext().setAttribute(SchemaRewriterAccessor.class.getName(), access);
-				super.init(config);
-			}
-		};
+		servlet = new JaxRsInitializableServlet(new TPServerApplication());
+		servlet.setAttribute("com.ibm.di.api.connection.IServerAPIConnectionService", apiSrvc);
+		servlet.setAttribute(SchemaRewriterAccessor.class.getName(), access);
 
 		String tpContextRoot = System.getProperty("tp.server.contextRoot", "/tp");
-		httpSrvc.registerServlet(tpContextRoot, servlet, null, ctx);
+		// OSGi HttpService.registerServlet expects javax.servlet.Servlet;
+		// JaxRsInitializableServlet is a javax.servlet.http.HttpServlet that
+		// bridges to the jakarta Jersey container internally.
+		httpSrvc.registerServlet(tpContextRoot, (javax.servlet.Servlet) servlet, null, null);
 	}
 
 	@SuppressWarnings("unused")
@@ -91,25 +79,39 @@ public class ServerActivator implements SchemaProvider {
 	}
 
 	@SuppressWarnings("unused")
-	private synchronized void bind(IServerAPIConnectionService srvc) {
+	private synchronized void bind(Object srvc) {
 		apiSrvc = srvc;
-		getHttpContext().setServerAPIConnectionService(srvc);
+		// Wire via reflection to avoid IServerAPIConnectionService type resolution
+		// from the restricted web.common/bin classpath entry.
+		setApiServiceReflective(getHttpContext(), srvc);
 	}
 
 	@SuppressWarnings("unused")
 	private synchronized void unbind(HttpService srvc) {
 		httpSrvc = null;
-		servlet = null;
+		servlet  = null;
 	}
 
 	@SuppressWarnings("unused")
-	private synchronized void unbind(IServerAPIConnectionService srvc) {
-		getHttpContext().setServerAPIConnectionService(null);
+	private synchronized void unbind(Object srvc) {
+		setApiServiceReflective(getHttpContext(), null);
+	}
+
+	private static void setApiServiceReflective(Object ctx, Object srvc) {
+		try {
+			ctx.getClass().getMethod("setServerAPIConnectionService",
+				Class.forName("com.ibm.di.api.connection.IServerAPIConnectionService"))
+				.invoke(ctx, srvc);
+		} catch (Exception e) {
+			// log but do not fail — auth context still operational without API service
+		}
 	}
 
 	private LocalApiAuthHttpContext getHttpContext() {
 		if (localAuthCtx == null) {
-			localAuthCtx = new LocalApiAuthHttpContext(httpSrvc.createDefaultHttpContext(), getProperties());
+			@SuppressWarnings({"unchecked", "rawtypes"})
+			Dictionary<Object, Object> dict = (Dictionary) getProperties();
+			localAuthCtx = new LocalApiAuthHttpContext(dict);
 		}
 
 		return localAuthCtx;

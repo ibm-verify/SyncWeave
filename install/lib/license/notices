@@ -53,7 +53,7 @@ oro
 log4j-api
 derbyLocale_it
 derbytools
-mex-1.7.6-impl
+mex
 httpcore
 axis2-json
 commons-logging
@@ -61,53 +61,42 @@ axis2-mtompolicy
 apache-mime4j-core
 axis2-jaxws
 xercesImpl
-axis2-fastinfoset
 bcel
 axis2-corba
 axis2-kernel
-axis2-jaxbri
 commons-httpclient
 axiom-dom
 axis2-transport-udp
 serializer
 commons-io
 axis2-java2wsdl
-woden-core
 xmlschema-core
 axis2-transport-mail
-geronimo-saaj_1.3_spec
-geronimo-activation_1.1_spec
 gson
 axis2-ant-plugin
 axiom-api
 commons-cli
-geronimo-jta_1.1_spec
 axiom-impl
+axiom-legacy-attachments
+httpclient5
+httpcore5
+httpcore5-h2
 commons-fileupload
-geronimo-stax-api_1.0_spec
 axis2-transport-jms
-axis2-soapmonitor-servlet
-axiom-jaxb
-geronimo-jaxws_2.2_spec
 xml-resolver
-axis2-transport-local
 commons-codec
 axis2-transport-http
 xalan
 axis2-spring
 xml-apis
 jettison
-geronimo-ws-metadata_2.0_spec
-axis2-transport-xmpp
 neethi
 tomcat-juli
 axis2-xmlbeans
-geronimo-annotation_1.0_spec
 commons-lang3
 axis2-codegen
 axis2-metadata
 xmlbeans
-axis2-jibx
 axis2-transport-tcp
 httpclient
 axis2-transport-base
@@ -177,28 +166,25 @@ BSD License
 
 This Program includes some or all of the following that IBM obtained under the BSD License: 
 
-jibx-run 1.4.2
-Copyright (c) 2003-2010, Dennis M. Sosnoski.
-
-jibx-bind 1.4.2
-Copyright (c) 2003-2010, Dennis M. Sosnoski.
-
 jalopy 1.5rc3
 Copyright (c) 2001-2004, Marco Hunsicker. 
 
-jaxen 1.1.6
+jaxen 2.0.0
 Copyright 2003-2006 The Werken Company.
 
-stax2-api 3.1.1
+stax2-api 4.3.0
 Copyright (c) 2008 FasterXML LLC info@fasterxml.com
 
 antlr 2.7.7
 Copyright (c) 2012 Terence Parr and Sam Harwell
 
-jakarta.xml.bind-api 2.3.3
+jakarta.xml.bind-api 4.0.5
 Copyright (c) 2007, Eclipse Foundation, Inc. and its licensors. 
 
-jakarta.activation-api 1.2.2
+jakarta.activation-api 2.1.4
+Copyright (c) 2007, Eclipse Foundation, Inc. and its licensors. 
+
+jaxb-runtime 4.0.3 / 2.3.6, jaxb-core 4.0.3, jaxb-xjc 4.0.3, txw2 4.0.3, istack-commons-runtime 4.1.2
 Copyright (c) 2007, Eclipse Foundation, Inc. and its licensors. 
 
 All rights reserved.
@@ -220,11 +206,11 @@ activation		1.1 (https://mvnrepository.com/artifact/javax.activation/activation/
 activation		1.1.1 (https://mvnrepository.com/artifact/javax.activation/activation/1.1.1)
 javax.jms-api	 	2.0.1 (https://mvnrepository.com/artifact/javax.jms/javax.jms-api/2.0.1)
 saaj	 		1.3 (https://mvnrepository.com/artifact/javax.xml.soap/saaj-api/1.3)
-jaxb-api		2.2.6 (https://mvnrepository.com/artifact/javax.xml.bind/jaxb-api/2.2.6)
-jaxb-impl		2.2.6 (https://mvnrepository.com/artifact/com.sun.xml.bind/jaxb-impl/2.2.6)
-jaxws-tools		2.2.6 (https://mvnrepository.com/artifact/com.sun.xml.ws/jaxws-tools/2.2.6)
+jaxb-api		2.3.1 (https://mvnrepository.com/artifact/javax.xml.bind/jaxb-api/2.3.1)
+jaxb-runtime		2.3.6 (https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-runtime/2.3.6)
+jaxws-tools		4.0.5 (https://mvnrepository.com/artifact/com.sun.xml.ws/jaxws-tools/4.0.5)
 jsr311-api		1.1.1 (https://mvnrepository.com/artifact/javax.ws.rs/jsr311-api/1.1.1)
-jaxb-xjc		2.3.0.1 (https://mvnrepository.com/artifact/com.sun.xml.bind/jaxb-xjc/2.3.0.1)
+jaxb-xjc		4.0.3 (https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-xjc/4.0.3)
 javax.jms-api		2.0.1 (https://mvnrepository.com/artifact/javax.jms/javax.jms-api/2.0.1)
 
 --------------------------------------------------------------------------------------------------------------------------------------------------------

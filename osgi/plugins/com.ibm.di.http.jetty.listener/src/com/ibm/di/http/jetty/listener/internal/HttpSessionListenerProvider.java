@@ -5,9 +5,9 @@
  */
 package com.ibm.di.http.jetty.listener.internal;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpSessionEvent;
-import javax.servlet.http.HttpSessionListener;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpSessionEvent;
+import jakarta.servlet.http.HttpSessionListener;
 
 /**
  * Register an OSGi Service to provide an {@link HttpSessionListener}s to

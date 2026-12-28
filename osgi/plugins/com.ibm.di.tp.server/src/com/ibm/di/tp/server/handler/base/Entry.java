@@ -7,19 +7,20 @@ package com.ibm.di.tp.server.handler.base;
 
 import java.net.URI;
 
-import javax.servlet.ServletContext;
-import javax.ws.rs.GET;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.EntityTag;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Request;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.UriInfo;
-import javax.ws.rs.core.Response.ResponseBuilder;
+import jakarta.servlet.ServletContext;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.EntityTag;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Request;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.Response.ResponseBuilder;
 
 import org.apache.wink.common.model.atom.AtomEntry;
 import org.apache.wink.common.model.atom.AtomLink;
+import org.apache.wink.common.model.atom.AtomText;
 import org.apache.wink.common.model.synd.SyndEntry;
 import org.w3c.dom.Element;
 
@@ -27,7 +28,6 @@ import com.ibm.di.schema.internal.SchemaRewriter;
 import com.ibm.di.tp.server.Constants;
 import com.ibm.di.tp.server.model.exception.SCMPException;
 import com.ibm.di.tp.server.util.SchemaRewriterAccessor;
-import com.ibm.di.web.common.internal.atom.StringAtomText;
 
 /**
  * This is the entry resource. This is the base entry resource that provides an
@@ -149,7 +149,7 @@ public abstract class Entry {
 	public AtomEntry createReferenceEntry(URI thisURI, boolean editable) {
 		AtomEntry entry = new AtomEntry();
 		entry.setId(getEntryTemplate().getId());
-		entry.setTitle(getEntryTemplate().getTitle() != null ? new StringAtomText(getEntryTemplate().getTitle().getValue()) : null);
+		entry.setTitle(getEntryTemplate().getTitle() != null ? new AtomText(getEntryTemplate().getTitle().getValue()) : null);
 		entry.setUpdated(getEntryTemplate().getUpdated());
 
 		AtomLink ref = new AtomLink();

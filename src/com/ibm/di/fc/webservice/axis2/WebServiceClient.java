@@ -1440,7 +1440,7 @@ public class WebServiceClient {
     /**
      * Creates a minimal ConfigurationContext programmatically without using axis2.xml.
      * This is a fallback method when axis2.xml is not found.
-     * It avoids issues with LocalTransportSender which was removed in Axis2 1.8.2.
+     * It avoids issues with LocalTransportSender which was removed in Axis2.
      *
      * @return ConfigurationContext
      * @throws Exception if configuration cannot be created
@@ -1452,13 +1452,13 @@ public class WebServiceClient {
         // Create HTTP transport sender (for outgoing requests)
         org.apache.axis2.description.TransportOutDescription httpTransportOut = 
             new org.apache.axis2.description.TransportOutDescription("http");
-        httpTransportOut.setSender(new org.apache.axis2.transport.http.impl.httpclient4.HTTPClient4TransportSender());
+        httpTransportOut.setSender(new org.apache.axis2.transport.http.impl.httpclient5.HTTPClient5TransportSender());
         axisConfig.addTransportOut(httpTransportOut);
         
         // Create HTTPS transport sender (for secure outgoing requests)
         org.apache.axis2.description.TransportOutDescription httpsTransportOut = 
             new org.apache.axis2.description.TransportOutDescription("https");
-        httpsTransportOut.setSender(new org.apache.axis2.transport.http.impl.httpclient4.HTTPClient4TransportSender());
+        httpsTransportOut.setSender(new org.apache.axis2.transport.http.impl.httpclient5.HTTPClient5TransportSender());
         axisConfig.addTransportOut(httpsTransportOut);
         
         // Create and return the configuration context

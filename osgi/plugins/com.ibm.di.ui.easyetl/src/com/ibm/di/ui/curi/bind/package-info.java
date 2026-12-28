@@ -10,5 +10,5 @@
 // Generated on: 2011.08.15 at 03:01:16 PM CEST 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://www.example.org/curi", elementFormDefault = javax.xml.bind.annotation.XmlNsForm.QUALIFIED)
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://www.example.org/curi", elementFormDefault = jakarta.xml.bind.annotation.XmlNsForm.QUALIFIED)
 package com.ibm.di.ui.curi.bind;

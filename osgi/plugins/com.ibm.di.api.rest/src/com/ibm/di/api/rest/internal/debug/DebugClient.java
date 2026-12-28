@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.ibm.di.web.common.atom.AtomText;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import com.ibm.di.util.Breakpoint;
 import com.ibm.di.util.DebugMessage;

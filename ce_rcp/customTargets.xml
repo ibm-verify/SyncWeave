@@ -195,6 +195,26 @@
             </copy>
 
             <!--
+              There is an issue with the generated MacOSX assemble scripts in that
+              they reference <archivePrefix>/Contents/MacOS/<launcherName> (both in
+              the zipfileset excludes and in the launcher zipfileset), but
+              eclipse.brand (BrandingIron.brandMac) flattens Eclipse.app/Contents
+              into the collecting folder, so the branded launcher is actually at
+              <archivePrefix>/MacOS/<launcherName> (alongside Info.plist and
+              Resources/).  Without this fix the zip task fails with
+              ".../eclipsece/Contents/MacOS does not exist".
+              Rewriting every "Contents/MacOS" to "MacOS" fixes both the file
+              reference and the exclude, so the launcher is zipped exactly once
+              with filemode 755.  The substitution is idempotent.
+            -->
+            <!-- Ant's own <replaceregexp> instead of "sed -i", so this also works on
+                 Windows (where sed does not exist). A file that was not generated is skipped. -->
+            <replaceregexp match="Contents/MacOS" replace="MacOS" flags="g" byline="true" encoding="UTF-8">
+                <fileset dir="${buildDirectory}"
+                         includes="assemble.org.eclipse.pde.build.container.feature.macosx.cocoa.x86_64.xml,assemble.org.eclipse.pde.build.container.feature.macosx.cocoa.aarch64.xml"/>
+            </replaceregexp>
+
+            <!--
               I can't explain why, but when the package XML file is generated
               it expects the junit jar file to be extracted when it isn't.  So,
               to fix this problem we massage the generated XML file.

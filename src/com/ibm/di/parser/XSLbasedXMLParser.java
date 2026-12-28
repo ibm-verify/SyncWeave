@@ -197,7 +197,7 @@ public class XSLbasedXMLParser extends ParserImpl implements ErrorHandler {
 			}
 		}
 
-		db = dbf.newDocumentBuilder();
+		db = com.ibm.di.util.XMLSecurity.harden(dbf).newDocumentBuilder();
 		db.setErrorHandler(this);
 
 		check = getParam("omitxmldeclaration");
@@ -410,7 +410,7 @@ InputSource is =null;
 			dFactory.setNamespaceAware(true);
 
 			// Use the DocumentBuilderFactory to create a DocumentBuilder.
-			DocumentBuilder dBuilder = dFactory.newDocumentBuilder();
+			DocumentBuilder dBuilder = com.ibm.di.util.XMLSecurity.harden(dFactory).newDocumentBuilder();
 
 			// Use the DocumentBuilder to parse the XSL stylesheet.
 			Document xslDoc;

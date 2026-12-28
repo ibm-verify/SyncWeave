@@ -95,9 +95,47 @@ fi
 
 if [ $UNAME_OS = "Darwin" ] ; then
     miadmin="$TDI_HOME_DIR/ce/eclipsece/miadmin.app/Contents/MacOS/miadmin"
+    # On macOS the Eclipse C launcher resolves its install location as the .app bundle
+    # directory (miadmin.app/) rather than the eclipsece/ parent, so it cannot
+    # auto-discover the companion shared library in the sibling plugins/ directory.
+    # Pass --launcher.library explicitly so the C launcher skips auto-discovery.
+    launcher_lib=$(ls "$TDI_HOME_DIR/ce/eclipsece/plugins/org.eclipse.equinox.launcher.cocoa.macosx.aarch64_"*/eclipse_*.so 2>/dev/null | head -1)
+    if [ -z "$launcher_lib" ]; then
+        # fallback for x86_64
+        launcher_lib=$(ls "$TDI_HOME_DIR/ce/eclipsece/plugins/org.eclipse.equinox.launcher.cocoa.macosx.x86_64_"*/eclipse_*.so 2>/dev/null | head -1)
+    fi
+    launcher_lib_arg=""
+    if [ -n "$launcher_lib" ]; then
+        launcher_lib_arg="--launcher.library $launcher_lib"
+    fi
+     # The native launcher cannot find the splash bundle from inside miadmin.app,
+    # so pass the extracted splash image explicitly (see install.sh).
+    splash_bmp="$TDI_HOME_DIR/ce/eclipsece/splash.bmp"
+    if [ -z "$nosplash" ] && [ -f "$splash_bmp" ]; then
+        launcher_lib_arg="$launcher_lib_arg -showsplash $splash_bmp"
+    fi
+    # A GUI process started from Terminal (especially via sudo) is not brought to
+    # the front by macOS, so the splash/app opens behind the Terminal window.
+    # Best effort: once the launcher process exists, ask System Events to make it
+    # frontmost.  Failures (e.g. no automation permission) are ignored.
+    if [ -z "$nosplash" ]; then
+        (
+            i=0
+            while [ $i -lt 20 ]; do
+                pid=$(pgrep -f "miadmin.app/Contents/MacOS/miadmin" | head -1)
+                if [ -n "$pid" ]; then
+                    osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" >/dev/null 2>&1
+                    break
+                fi
+                i=$((i + 1))
+                sleep 0.5
+            done
+        ) &
+    fi
 else
     miadmin="$TDI_HOME_DIR/ce/eclipsece/miadmin"
+    launcher_lib_arg=""
 fi
 
-"$miadmin" "$@" $nosplash -vm "$TDI_JAVAW_PROGRAM" -vmargs -Dcom.ibm.di.loader.IDILoader.path="$TDI_HOME_DIR" -Duser.dir="$TDI_SOLDIR"
+"$miadmin" $launcher_lib_arg "$@" $nosplash -vm "$TDI_JAVAW_PROGRAM" -vmargs -Dcom.ibm.di.loader.IDILoader.path="$TDI_HOME_DIR"
 

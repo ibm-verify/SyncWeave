@@ -14,9 +14,9 @@ import java.util.Map.Entry;
 import com.ibm.di.web.common.atom.AtomText;
 import javax.jms.QueueConnection;
 import javax.jms.QueueConnectionFactory;
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,7 +66,7 @@ public class EnvUtils {
 			s = getServerApiConnection(ctx).getSessionFactory().createSession();
 			if (s == null) {
 				log.debug("Could not create a {}", Session.class.getCanonicalName());
-				throw new InternalError(Session.class.getCanonicalName());
+				throw new DIException(Session.class.getCanonicalName() + " not available");
 			}
 
 			sess.setAttribute(Session.class.getCanonicalName(), s);
@@ -79,7 +79,7 @@ public class EnvUtils {
 				.getCanonicalName());
 		if (srvc == null) {
 			log.debug("Could not find a {}", IServerAPIConnectionService.class.getCanonicalName());
-			throw new InternalError(IServerAPIConnectionService.class.getCanonicalName());
+			throw new DIException(IServerAPIConnectionService.class.getCanonicalName() + " not available");
 		}
 
 		return srvc;
@@ -95,7 +95,7 @@ public class EnvUtils {
 			conn = getServerApiConnectionService(ctx).getConnection();
 			if (conn == null) {
 				log.debug("Could not find a {}", IServerAPIConnection.class.getCanonicalName());
-				throw new InternalError(IServerAPIConnection.class.getCanonicalName());
+				throw new DIException(IServerAPIConnection.class.getCanonicalName() + " not available");
 			}
 
 			ctx.setAttribute(IServerAPIConnection.class.getCanonicalName(), conn);
@@ -108,8 +108,18 @@ public class EnvUtils {
 		return (ListenerRegistry) ctx.getAttribute(ListenerRegistry.class.getName());
 	}
 
-	public static ListenerFactory getListenerFactory(ServletContext ctx) {
-		return (ListenerFactory) ctx.getAttribute(ListenerFactory.class.getName());
+	public static ListenerFactory getListenerFactory(ServletContext ctx) throws DIException {
+		ListenerFactory lf = (ListenerFactory) ctx.getAttribute(ListenerFactory.class.getName());
+		if (lf == null) {
+			synchronized (ctx) {
+				lf = (ListenerFactory) ctx.getAttribute(ListenerFactory.class.getName());
+				if (lf == null) {
+					lf = new ListenerFactory(getServerApiConnection(ctx), ctx);
+					ctx.setAttribute(ListenerFactory.class.getName(), lf);
+				}
+			}
+		}
+		return lf;
 	}
 
 	public static UserDataRegistry getUserDataRegistry(ServletContext ctx) {

@@ -1330,7 +1330,7 @@ public class MetamergeConfigXML extends MetamergeConfigImpl {
 
 	private static DocumentBuilder getXMLDocumentBuilder() throws Exception {
 		if (myDocumentBuilderFactory == null)
-			myDocumentBuilderFactory = DocumentBuilderFactory.newInstance();
+			myDocumentBuilderFactory = com.ibm.di.util.XMLSecurity.harden(DocumentBuilderFactory.newInstance());
 
 		DocumentBuilder db = myDocumentBuilderFactory.newDocumentBuilder();
 		db.setErrorHandler(new DefaultHandler());

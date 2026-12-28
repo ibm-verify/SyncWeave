@@ -10,5 +10,5 @@
 // Generated on: 2011.03.24 at 02:07:47 PM CET 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://www.ibm.com/xmlns/prod/tdi/72/api")
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://www.ibm.com/xmlns/prod/tdi/72/api")
 package com.ibm.di.ui.webui.bind;

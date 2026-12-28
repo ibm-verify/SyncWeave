@@ -7,15 +7,15 @@ package com.ibm.di.tp.server.handler.error;
 
 import java.util.GregorianCalendar;
 
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.Provider;
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 
 import com.ibm.di.tp.server.handler.error.data.Error;
 import com.ibm.di.tp.server.handler.error.data.Error.Details.Detail;

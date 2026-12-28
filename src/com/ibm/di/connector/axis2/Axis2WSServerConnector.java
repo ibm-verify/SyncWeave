@@ -1078,7 +1078,7 @@ public class Axis2WSServerConnector extends Connector implements
 	 * response is now triggered by TDI (Connector.replyEntry) and not by Axis2
 	 * (AxisEngine.send).
 	 *
-	 * In Axis2 1.8.2, TransportSender interface has been removed/refactored.
+	 * In Axis2 2.0.2, TransportSender interface has been removed/refactored.
 	 * This class now only extends AbstractHandler and implements the necessary
 	 * methods for message handling.
 	 */

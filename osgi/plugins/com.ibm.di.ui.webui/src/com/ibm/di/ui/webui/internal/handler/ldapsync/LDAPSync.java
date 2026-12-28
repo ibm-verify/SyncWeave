@@ -30,20 +30,20 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.ExecutionException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import com.ibm.di.api.remote.AssemblyLineHandler;
 import com.ibm.di.api.remote.ConfigInstance;
@@ -65,7 +65,7 @@ public class LDAPSync {
 	
 	public final static String LDAPSYNC_DIR = "LDAPSync";
 	public final static String LDAP_SYNC_CONFIGID = "LDAPSync";
-	public final static String LDAP_SYNC_ID = "LDAPSync/LDAPSync.xml";
+	public final static String LDAP_SYNC_ID = "LDAPSync";
 	public final static String LDAP_SYNC_PATH = "LDAPSync/LDAPSync.xml";
 	public final static String ISAM_PLUGIN_PATH = "LDAPSync/FDS_ISAM_Plugin.xml";
 	public final static String LDAPSYNC_LOGPATH = "LDAPSync/logs";
@@ -106,11 +106,20 @@ public class LDAPSync {
 			
 			// We need to load the config for the server api to detect that
 			// it has the identifier installed.
-			sess.startConfigInstance(filename);
+			if (sess.getConfigInstance(id) == null) {
+				try {
+					sess.startConfigInstance(filename);
+				} catch (Exception e) {
+					if (sess.getConfigInstance(id) == null) {
+						throw e;
+					}
+				}
+			}
 		}
 	}
 
 	@GET
+	@Produces(MediaType.APPLICATION_JSON)
 	public Response getStatus(@Context HttpServletRequest req) throws Exception {
 		HashMap<String, Object> status = new HashMap<String, Object>();
 		Session sess = SessionUtils.getServerApiSession(req);
@@ -124,7 +133,7 @@ public class LDAPSync {
 		}
 		
 		status.put("active", false);
-		if(sess.getConfigInstance(LDAP_SYNC_ID) != null) {
+		if(sess.getConfigInstance(LDAP_SYNC_ID) != null || sess.getConfigInstance(LDAP_SYNC_CONFIGID) != null) {
 			status.put("active", true);
 		}
 		
@@ -194,14 +203,23 @@ public class LDAPSync {
 	
 	@GET
 	@Path("start")
+	@Produces(MediaType.APPLICATION_JSON)
 	public Response startLDAPSync(@Context HttpServletRequest req) throws Exception {
 		Session sess = SessionUtils.getServerApiSession(req);
-		if(sess.getConfigInstance(LDAP_SYNC_ID) != null) {
-			return Response.ok().build();
+		HashMap<String, Object> result = new HashMap<String, Object>();
+		result.put("status", "ok");
+		if(sess.getConfigInstance(LDAP_SYNC_ID) != null || sess.getConfigInstance(LDAP_SYNC_CONFIGID) != null) {
+			return Response.ok(result).build();
 		}
 		
-		sess.startConfigInstance(LDAP_SYNC_PATH, true, null);
-		return Response.ok().build();
+		try {
+			sess.startConfigInstance(LDAP_SYNC_PATH, true, null);
+		} catch (Exception e) {
+			if (sess.getConfigInstance(LDAP_SYNC_ID) == null && sess.getConfigInstance(LDAP_SYNC_CONFIGID) == null) {
+				throw e;
+			}
+		}
+		return Response.ok(result).build();
 	}
 	
 	@GET

@@ -47,7 +47,7 @@ unset SKIP_ISCDIR_SETUP
 #echo Java prg = $TDI_JAVA_PROGRAM
 
 TDI_UPDATE_PRG=com.ibm.di.UpdateInstaller.UpdateInstaller
-TDI_UPDATE_UTIL_CP=$TDI_HOME_DIR/jars/3rdparty/IBM/icu4j-51_1.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-1.2-api-2.25.4.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-api-2.25.4.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-core-2.25.4.jar:$TDI_HOME_DIR/jars/common/tdiresource.jar
+TDI_UPDATE_UTIL_CP=$TDI_HOME_DIR/jars/3rdparty/IBM/icu4j-51_1.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-1.2-api-2.26.1.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-api-2.26.1.jar:$TDI_HOME_DIR/jars/3rdparty/others/log4j-core-2.26.1.jar:$TDI_HOME_DIR/jars/common/tdiresource.jar
 TDI_UPDATE_CP=$TDI_HOME_DIR/maintenance/UpdateInstaller.jar:$TDI_UPDATE_UTIL_CP
 
 LOG_4J="-Dlog4j.configuration=file:$TDI_HOME_DIR/etc/updateinstaller-log4j.properties"

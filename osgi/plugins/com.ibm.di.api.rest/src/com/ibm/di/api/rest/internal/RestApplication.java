@@ -5,9 +5,10 @@
  */
 package com.ibm.di.api.rest.internal;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
-import com.ibm.di.web.common.atom.AtomText;
 import com.ibm.di.api.rest.internal.handler.InternalAccessor;
 import com.ibm.di.api.rest.internal.handler.ServiceDocument;
 import com.ibm.di.api.rest.internal.handler.ci.ConfigInstanceFeed;
@@ -19,33 +20,39 @@ import com.ibm.di.api.rest.internal.provider.CustomMediaTypeToJaxbJSONProviderDe
 import com.ibm.di.api.rest.internal.provider.RestBindingContextResolver;
 
 /**
- * The JAX-RS {@link ResourceConfig} entry point. <br>
+ * The JAX-RS Application entry point. <br>
  * <br>
  * <b>Note:</b> This class is for internal usage only. Any dependency from the
  * end-user will not be supported. Changes to this class will happen without a
  * warning.
- * 
+ *
  * @since 7.2
  */
-public class RestApplication extends ResourceConfig {
+public class RestApplication extends jakarta.ws.rs.core.Application {
 	/**
 	 * Copyright.
 	 */
 	@SuppressWarnings("unused")
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-	public RestApplication() {
-		// Providers
-		register(CustomMediaTypeToJaxbJSONProviderDelegator.class);
-		register(RestBindingContextResolver.class);
+	@Override
+	public Set<Class<?>> getClasses() {
+		return new HashSet<>(Arrays.asList(
+			CustomMediaTypeToJaxbJSONProviderDelegator.class,
+			RestBindingContextResolver.class
+		));
+	}
 
-		// Resources (singletons)
-		register(new ServiceDocument());
-		register(new ServerFeed());
-		register(new ConfigurationDir());
-		register(new ConfigInstanceFeed());
-		register(new ListenerFeedDelegate());
-		register(new TsCiFeed());
-		register(new InternalAccessor());
+	@Override
+	public Set<Object> getSingletons() {
+		Set<Object> s = new HashSet<>();
+		s.add(new ServiceDocument());
+		s.add(new ServerFeed());
+		s.add(new ConfigurationDir());
+		s.add(new ConfigInstanceFeed());
+		s.add(new ListenerFeedDelegate());
+		s.add(new TsCiFeed());
+		s.add(new InternalAccessor());
+		return s;
 	}
 }

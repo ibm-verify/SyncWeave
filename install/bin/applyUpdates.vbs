@@ -35,7 +35,8 @@ Else
     dst = WScript.Arguments.Item(0)
 End If
 
-CURRENT_VERSION = "1.0.0"
+' Version of the release being applied, taken from the build.properties shipped in this package.
+CURRENT_VERSION = getVersion(folder)
 If Len(dst) = 0 Then
     call displayMessage("no_directory", Null)
     WScript.Quit
@@ -70,6 +71,10 @@ Else
 
 End If
 
+' Remember the version which is installed now.  The backup folder is named
+' after it, and the restore step at the end needs it again.
+prevVersion = version
+
 result = strComp(version, CURRENT_VERSION)
 If (result = 0) then
 	WScript.Echo "Installation is up to date. Exiting install."
@@ -84,7 +89,17 @@ End If
 If (result = -1) then
 	WScript.Echo "Let's upgrade."	
 
-	p_path = dst + "\maintenance\BACKUP\" + version + "\"
+	' Re-run under cscript.exe first, so that the backup is not taken twice.
+	call forceConsole(dst)
+
+	p_path = dst + "\maintenance\BACKUP\" + prevVersion + "\"
+
+	' Only take the backup once.  If an earlier run failed part way, the install
+	' folder is already partly overwritten, and backing it up again would
+	' replace the good backup with damaged files.
+	If objFso.FolderExists(p_path) Then
+		WScript.Echo "Backup for " + prevVersion + " already exists - keeping the existing backup."
+	Else
 	call buildFullPath(p_path)
 	If objFso.FolderExists(dst + "\bin") Then 
 		objFso.CopyFolder dst + "\bin", p_path + "\bin"
@@ -143,9 +158,26 @@ If (result = -1) then
 	objFso.CopyFile dst + "\" + "idi*.*", p_path
 	objFso.CopyFile dst + "\" + "*.tab", p_path
 	objFso.CopyFile dst + "\" + "testserver*.*", p_path	
+	End If
+	Err.Clear
 'End if
 
-call forceConsole(dst)
+' The OSGi bundles are replaced as a set, as in a new install.  Unzipping over
+' the old osgi\plugins would leave the bundles which the new package no longer
+' ships, and these conflict with the new ones (for example javax.servlet cannot
+' be found by the Jetty bundle).  The old folder is only moved aside here, and
+' it is removed at the end once everything worked.  A copy is also in the backup.
+' Equinox keeps its resolved bundle state in osgi\configuration\org.eclipse.osgi;
+' it describes the old bundles, so it is removed and Equinox rebuilds it.
+If objFso.FolderExists(dst + "\osgi\plugins.old") Then
+	objFso.DeleteFolder dst + "\osgi\plugins.old", True
+End If
+If objFso.FolderExists(dst + "\osgi\plugins") Then
+	objFso.MoveFolder dst + "\osgi\plugins", dst + "\osgi\plugins.old"
+End If
+If objFso.FolderExists(dst + "\osgi\configuration\org.eclipse.osgi") Then
+	objFso.DeleteFolder dst + "\osgi\configuration\org.eclipse.osgi", True
+End If
 
 ' Work out the files which are to be unzipped.
 unzips = getUnzipFiles(folder)
@@ -161,6 +193,13 @@ call unzipAllFiles(unzips, folder, dst)
 
 If Err.Number <> 0 Then
     call displayMessageAndExit("unzip_failed", Err.Description)
+End If
+
+' Correct the location of Java, so the new JRE replaces the old one.
+call fixJavaPath(dst)
+
+If Err.Number <> 0 Then
+    call displayMessageAndExit("java_setup_failed", Err.Description)
 End If
 
 ' Configure SDI.
@@ -188,8 +227,9 @@ If Err.Number <> 0 Then
     call displayMessageAndExit("fixGlobalProperties", Err.Description)
 End If
 
-version = getVersion(script_path)
-p_path = dst + "\maintenance\BACKUP\" + version
+call removeOldAxis2Jars(dst)
+
+p_path = dst + "\maintenance\BACKUP\" + prevVersion
 If objFso.FolderExists(p_path) Then 
 	objFso.CopyFile p_path + "\etc\derby.properties", dst + "\etc\derby.properties"
 	objFso.CopyFile p_path + "\etc\di_castor_mapping.xml", dst + "\etc\di_castor_mapping.xml"
@@ -201,6 +241,11 @@ If objFso.FolderExists(p_path) Then
 	'objFso.DeleteFile dst + "\jars\3rdparty\others\castor-xml-1.4.1.jar"	
 	
 End if
+
+' The new OSGi bundles are in place, so the old ones can go.
+If objFso.FolderExists(dst + "\osgi\plugins.old") Then
+	objFso.DeleteFolder dst + "\osgi\plugins.old", True
+End If
 End If
 ' Finished.
 call displayMessage("complete", Null)
@@ -211,6 +256,128 @@ Set scriptShell = Nothing
 
 WScript.Quit
 
+
+'===========================================================================
+' Remove the OLD Axis2 1.7.x / 1.8.x jars, but only if the new Axis2 2.x kernel
+' is installed, so the install is never left without Axis2 (and a package which
+' still ships Axis2 1.x never has its own jars removed).  The archive
+' extraction overwrites same-named files but never deletes files which were
+' dropped or renamed.  The Axis2 jars in the install folder have no version in
+' their name (for example axis2-saaj.jar), so the version is read from the jar
+' manifest.
+
+Sub removeOldAxis2Jars(installDir)
+    axisDir = installDir + "\jars\3rdparty\IBM\axis2"
+
+    If Not objFso.FileExists(axisDir + "\axis2-kernel.jar") Then
+        Exit Sub
+    End If
+
+    Set jarVersions = getAxis2JarVersions(axisDir)
+
+    ' Work out the version of the installed Axis2 kernel.
+    kernelVersion = ""
+    If jarVersions.Exists("axis2-kernel.jar") Then
+        kernelVersion = jarVersions.Item("axis2-kernel.jar")
+    End If
+
+    kernelMajor = 0
+    If Len(kernelVersion) > 0 Then
+        If IsNumeric(Split(kernelVersion, ".")(0)) Then
+            kernelMajor = CInt(Split(kernelVersion, ".")(0))
+        End If
+    End If
+
+    If kernelMajor < 2 Then
+        If cscript Then
+            If Len(kernelVersion) = 0 Then kernelVersion = "unknown version"
+            WScript.Echo "Axis2 " + kernelVersion + " is installed - no old Axis2 jars are removed."
+        End If
+        Exit Sub
+    End If
+
+    If cscript Then
+        WScript.Echo "Axis2 " + kernelVersion + " is installed - removing the old Axis2 1.7.x / 1.8.x jars."
+    End If
+
+    ' Jars with the old version in the file name (Axis2 1.7.x / 1.8.x, mex 1.x,
+    ' Axiom 1.x).
+    Set reNamed = New RegExp
+    reNamed.IgnoreCase = True
+    reNamed.Pattern = "^(axis2-.*-1\.[78]\..*\.jar|mex-1\.[78]\..*\.(jar|mar)|axiom-.*-1\.\d.*\.jar)$"
+
+    ' Collect the names first, then delete, so the folder is not changed while
+    ' it is being enumerated.
+    Dim oldJars : oldJars = Array()
+
+    For Each oFile In objFso.GetFolder(axisDir).Files
+        n = oFile.Name
+        removeIt = False
+
+        ' Axis2 jars which are still 1.7.x / 1.8.x.  This also catches the ones
+        ' dropped in Axis2 2.x (axis2-fastinfoset, axis2-jibx,
+        ' axis2-soapmonitor-servlet, axis2-transport-xmpp).
+        If jarVersions.Exists(LCase(n)) Then
+            v = jarVersions.Item(LCase(n))
+            If Left(v, 4) = "1.7." Or Left(v, 4) = "1.8." Then
+                removeIt = True
+            End If
+        End If
+
+        If reNamed.Test(n) Then
+            removeIt = True
+        End If
+
+        If removeIt Then
+            ReDim Preserve oldJars(UBound(oldJars)+1)
+            oldJars(UBound(oldJars)) = oFile.Path
+        End If
+    Next
+
+    For Each oldJar In oldJars
+        objFso.DeleteFile oldJar, True
+    Next
+End Sub
+
+'===========================================================================
+' Returns a dictionary of jar file name (lower case) to Implementation-Version
+' for all of the axis2-*.jar files in the specified folder.  A single
+' PowerShell call is used for all of the jars, because VBScript cannot read the
+' manifest of a jar file itself.  The dictionary is empty if PowerShell is not
+' available, in which case nothing is removed.
+
+Function getAxis2JarVersions(axisDir)
+    Set versions = CreateObject("Scripting.Dictionary")
+
+    psScript = "$d='" + Replace(axisDir, "'", "''") + "';" + _
+        "Add-Type -AssemblyName System.IO.Compression.FileSystem;" + _
+        "Get-ChildItem -LiteralPath $d -Filter 'axis2-*.jar' | ForEach-Object {" + _
+        "$v='';" + _
+        "try { $z=[System.IO.Compression.ZipFile]::OpenRead($_.FullName);" + _
+        "try { $e=$z.GetEntry('META-INF/MANIFEST.MF');" + _
+        "if($e){ $r=New-Object System.IO.StreamReader($e.Open()); $t=$r.ReadToEnd(); $r.Close();" + _
+        "if($t -match '(?m)^Implementation-Version:\s*(\S+)'){ $v=$matches[1] } } }" + _
+        "finally { $z.Dispose() } } catch {};" + _
+        "$_.Name + '|' + $v }"
+
+    Set jexec = scriptShell.Exec("powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command """ + psScript + """")
+
+    output = jexec.StdOut.ReadAll()
+
+    Do While jexec.Status = 0
+        WScript.Sleep 50
+    Loop
+
+    For Each line In Split(output, vbLf)
+        line = Trim(line)
+        pos = InStr(1, line, "|")
+        If pos > 1 Then
+            versions.Item(LCase(Left(line, pos - 1))) = Trim(Mid(line, pos + 1))
+        End If
+    Next
+
+    Set getAxis2JarVersions = versions
+End Function
 
 '===========================================================================
 ' The following function is used to return the current version from the
@@ -330,9 +497,34 @@ End Sub
 
 Sub fixJavaPath(dst)
     For Each oFile In objFso.GetFolder(dst + "\jvm").Subfolders
-        If InStr(1, oFile, "jdk-17") > 0 Then
+        If InStr(1, oFile, "jdk-21") > 0 Then
             objFso.MoveFolder oFile, dst + "\jvm\jre"
         End If
+    Next
+End Sub
+
+'===========================================================================
+' The following function is used to remove the JRE which is installed now, so
+' the JRE from the package can take its place.
+
+Sub removeOldJre(dst)
+    jvmDir = dst + "\jvm"
+    If Not objFso.FolderExists(jvmDir) Then
+        Exit Sub
+    End If
+
+    ' Collect the names first, then delete, so the folder is not changed while
+    ' it is being enumerated.
+    Dim oldJres : oldJres = Array()
+    For Each oFolder In objFso.GetFolder(jvmDir).Subfolders
+        If oFolder.Name = "jre" Or InStr(1, oFolder.Name, "jdk-21") = 1 Then
+            ReDim Preserve oldJres(UBound(oldJres)+1)
+            oldJres(UBound(oldJres)) = oFolder.Path
+        End If
+    Next
+
+    For Each oldJre In oldJres
+        objFso.DeleteFolder oldJre, True
     Next
 End Sub
 
@@ -358,8 +550,10 @@ Function getUnzipFiles(src)
                     (InStr(1, oFile, "TDI_Base") > 0 Or _
                      InStr(1, oFile, "TDI_Server") > 0 Or _
                      InStr(1, oFile, "TDI_LUM") > 0 Or _
+                     InStr(1, oFile, "TDI_Examples") > 0 Or _
                      InStr(1, oFile, "TDI_Plugins") > 0 or _
-					 InStr(1, oFile, "eclipsece") > 0) Then
+      InStr(1, oFile, "ibm-semeru-open-jre_x64_windows") > 0 Or _
+      InStr(1, oFile, "eclipsece") > 0) Then
                 ReDim Preserve unzips(UBound(unzips)+1)
                 unzips(UBound(unzips)) = oFile.Name
             End If
@@ -428,6 +622,14 @@ Sub unzipFile(srcDir, zipFile, dst)
                     objFso.DeleteFile file.Path, True
                 End If
             Next
+        End If
+    ElseIf InStr(1, zipFile, "ibm-semeru-open-jre_x64_windows", vbTextCompare) > 0 Then
+        ' Extract the JRE to dst/jvm, after removing the old one.  fixJavaPath
+        ' then renames the extracted jdk-21* folder to jre.
+        call removeOldJre(dst)
+        extractPath = dst & "\jvm"
+        If NOT objFso.FolderExists(extractPath) Then
+            objFso.CreateFolder(extractPath)
         End If
     Else
         ' Extract to dst folder for other files

@@ -13,8 +13,8 @@ import java.net.URISyntaxException;
 import java.util.LinkedList;
 import java.util.List;
 
-import javax.ws.rs.core.EntityTag;
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.EntityTag;
+import jakarta.ws.rs.core.UriInfo;
 
 import org.apache.wink.common.model.atom.AtomCategory;
 import org.apache.wink.common.model.atom.AtomLink;

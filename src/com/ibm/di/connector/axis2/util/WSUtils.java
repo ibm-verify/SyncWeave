@@ -40,7 +40,7 @@ import org.apache.axis2.description.AxisEndpoint;
 import org.apache.axis2.description.AxisOperation;
 import org.apache.axis2.description.AxisService;
 import org.apache.axis2.description.WSDL11ToAllAxisServicesBuilder;
-import org.apache.axis2.description.WSDL20ToAllAxisServicesBuilder;
+// WSDL20ToAllAxisServicesBuilder was removed in Axis2 2.0.x (woden-core dropped, WSDL 2.0 no longer supported)
 import org.apache.axis2.description.WSDL2Constants;
 import org.apache.axis2.engine.AxisConfiguration;
 import org.apache.axis2.util.XMLUtils;
@@ -495,15 +495,10 @@ public class WSUtils {
 
 			Vector services;
 			if (isWSDL20(wsdlURL, username, password)) {
-				WSDL20ToAllAxisServicesBuilder wsdlToAxisServiceBuilder = new WSDL20ToAllAxisServicesBuilder(
-						inp);
-				wsdlToAxisServiceBuilder.setBaseUri(wsdlURI.toASCIIString());
-				wsdlToAxisServiceBuilder.setServerSide(isServerSide);
-				if (axisConfig != null) {
-					wsdlToAxisServiceBuilder.useAxisConfiguration(axisConfig);
-				}
-				services = new Vector(wsdlToAxisServiceBuilder.populateAllServices());
-
+				// WSDL 2.0 support was removed in Axis2 2.0.x (woden-core dependency dropped).
+				throw new UnsupportedOperationException(
+						"WSDL 2.0 is no longer supported. Axis2 2.0.x removed WSDL 2.0 support (woden-core). "
+						+ "Please convert your WSDL to version 1.1. WSDL URL: " + wsdlURL);
 			} else {
 				WSDL11ToAllAxisServicesBuilder wsdlToAxisServiceBuilder = new WSDL11ToAllAxisServicesBuilder(
 						inp);

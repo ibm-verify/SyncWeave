@@ -31,7 +31,7 @@ public class Version {
 	 * @return version information
 	 */
 	public static String version() {
-		String ver = "1.0.0 - " + date;		
+		String ver = "1.1.0 - " + date;		
 		return ver;
 	}
 }

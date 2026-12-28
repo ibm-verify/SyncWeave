@@ -43,7 +43,7 @@ import static org.junit.Assert.assertThat;
 
 import java.util.List;
 
-import javax.servlet.ServletException;
+import jakarta.servlet.ServletException;
 
 import com.ibm.di.web.common.atom.AtomEntry;
 import com.ibm.di.web.common.atom.AtomFeed;

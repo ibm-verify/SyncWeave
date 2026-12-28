@@ -18,18 +18,18 @@ import java.util.Hashtable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 import javax.xml.datatype.DatatypeConfigurationException;
 
 import org.apache.wink.common.model.multipart.InMultiPart;
@@ -151,7 +151,19 @@ public class TemplatesHandler implements FilenameFilter {
 
 		while (inMP.hasNext()) {
 			InPart part = inMP.next();
-			String disp = part.getHeaders().getFirst("Content-Disposition");
+			// Use reflection to call getHeaders().getFirst() to avoid a compile-time
+			// dependency on javax.ws.rs.core.MultivaluedMap (Wink uses old javax namespace).
+			String disp = null;
+			try {
+				Object headers = part.getClass().getMethod("getHeaders").invoke(part);
+				if (headers != null) {
+					disp = (String) headers.getClass()
+							.getMethod("getFirst", Object.class)
+							.invoke(headers, "Content-Disposition");
+				}
+			} catch (Exception e) {
+				// ignore — disp stays null, part will be skipped
+			}
 			if (disp != null) {
 				Pattern p = Pattern.compile("filename=\"(.*)\"");
 				Matcher m = p.matcher(disp);

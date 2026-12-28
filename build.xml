@@ -92,7 +92,7 @@
   <property name="TargetLDAPSyncConfig"  value="LDAPSync/LDAPSync/LDAPSync.xml"/>
 
   <!-- CLASSPATH for IDILoader.jar. -->
-  <property name="loaderclasspath" value="jars/3rdparty/others/log4j-1.2-api-2.25.4.jar jars/3rdparty/others/log4j-api-2.25.4.jar jars/3rdparty/others/log4j-core-2.25.4.jar" />
+  <property name="loaderclasspath" value="jars/3rdparty/others/log4j-1.2-api-2.26.1.jar jars/3rdparty/others/log4j-api-2.26.1.jar jars/3rdparty/others/log4j-core-2.26.1.jar" />
 
   <target name="depend" >
     <depend srcdir="${project.root.server.src}" destdir="${build}" cache="servercache" closure="yes"/>
@@ -158,27 +158,60 @@
     <ivy:retrieve type="jar,bundle" pattern="${ivy.lib.dir}/[artifact].[ext]" conf="general"/>
     <ivy:retrieve type="jar,bundle" pattern="${ivy.lib.dir}/[artifact]-[revision].[ext]" conf="versioned"/>
     <ivy:retrieve pattern="${ivy.lib.dir}/axis-2/[artifact]-[revision].[ext]" conf="axis-2"/>
+    <ivy:retrieve pattern="${ivy.lib.dir}/jaxb-javax/[artifact]-[revision].[ext]" conf="jaxb-javax"/>
     <ivy:retrieve pattern="${ivy.lib.dir}/derby/[artifact].[ext]" conf="derby"/>
     <ivy:retrieve pattern="${ivy.lib.dir}/derby-build/[artifact].[ext]" conf="derby-build"/>
 
     <ivy:retrieve type="jar,bundle" pattern="${ivy.lib.dir}/unittest/[artifact].[ext]" conf="unittest"/>
 
     <mkdir dir="${project.root}/export"/>
-    <ivy:artifactreport tofile="${project.root}/export/dependencies.xml" conf="general,versioned,axis-2,derby"/>
+    <ivy:artifactreport tofile="${project.root}/export/dependencies.xml" conf="general,versioned,axis-2,jaxb-javax,derby"/>
   </target>
 
-  <target name="rename_jars" depends="resolve" description="--> Rename the ivy jar files">
+  <!-- activemq-all.jar bundles a META-INF/services/org.slf4j.spi.SLF4JServiceProvider file
+       pointing at org.apache.logging.slf4j.SLF4JServiceProvider.  When activemq-all.jar is on
+       the server classpath, the OSGi slf4j.api bundle's ServiceLoader finds that file and fails
+       with "SLF4JServiceProvider not a subtype", which aborts Jetty start-up (CTGDIS210W).
+       Strip the file so the server starts.  Idempotent: does nothing if it is already gone. -->
+  <target name="patch_activemq_slf4j" description="--> Remove the foreign SLF4J service descriptor from activemq-all.jar">
+    <property name="activemq.jar" location="${ivy.lib.dir}/activemq-all.jar"/>
+    <property name="activemq.slf4j.entry" value="META-INF/services/org.slf4j.spi.SLF4JServiceProvider"/>
+    <condition property="activemq.slf4j.present">
+      <and>
+        <available file="${activemq.jar}"/>
+        <resourcecount when="greater" count="0">
+          <zipfileset src="${activemq.jar}" includes="${activemq.slf4j.entry}"/>
+        </resourcecount>
+      </and>
+    </condition>
+    <antcall target="-do-patch-activemq-slf4j"/>
+  </target>
+
+  <target name="-do-patch-activemq-slf4j" if="activemq.slf4j.present">
+    <zip destfile="${activemq.jar}.tmp" duplicate="preserve">
+      <zipfileset src="${activemq.jar}" excludes="${activemq.slf4j.entry}"/>
+    </zip>
+    <move file="${activemq.jar}.tmp" tofile="${activemq.jar}" overwrite="true"/>
+    <echo message="Removed ${activemq.slf4j.entry} from activemq-all.jar"/>
+  </target>
+
+  <target name="rename_jars" depends="resolve,patch_activemq_slf4j" description="--> Rename the ivy jar files">
     <copy file="${ivy.lib.dir}/icu4j-51.1.jar" tofile="${ivy.lib.dir}/icu4j-51_1.jar"/>
     <copy file="${ivy.lib.dir}/slf4j-jdk14-1.7.36.jar" tofile="${ivy.lib.dir}/slf4j-jdk14.jar"/>
-    <copy file="${ivy.lib.dir}/axis-2/mex-1.8.2.mar" tofile="${ivy.lib.dir}/axis-2/mex-1.8.2-impl.jar"/>
+    <copy file="${ivy.lib.dir}/axis-2/mex-2.0.2.mar" tofile="${ivy.lib.dir}/axis-2/mex-2.0.2-impl.jar"/>
 
     <!-- Rename Jackson JARs to OSGi naming convention (Java 17 migration) -->
-    <copy file="${ivy.lib.dir}/jackson-annotations.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.core.jackson-annotations_2.15.2.jar"/>
-    <copy file="${ivy.lib.dir}/jackson-core.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.core.jackson-core_2.15.2.jar"/>
-    <copy file="${ivy.lib.dir}/jackson-databind.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.core.jackson-databind_2.15.2.jar"/>
-    <copy file="${ivy.lib.dir}/jackson-module-jaxb-annotations.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.module.jackson-module-jaxb-annotations_2.15.2.jar"/>
-    <copy file="${ivy.lib.dir}/jackson-jaxrs-base.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.jaxrs.jackson-jaxrs-base_2.15.2.jar"/>
-    <copy file="${ivy.lib.dir}/jackson-jaxrs-json-provider.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.jaxrs.jackson-jaxrs-json-provider_2.15.2.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-annotations.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.core.jackson-annotations_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-core.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.core.jackson-core_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-databind.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.core.jackson-databind_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-module-jaxb-annotations.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.module.jackson-module-jaxb-annotations_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-jaxrs-base.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.jaxrs.jackson-jaxrs-base_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-jaxrs-json-provider.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.jaxrs.jackson-jaxrs-json-provider_2.23.0.jar"/>
+
+    <!-- Jackson Jakarta-RS / jakarta.xml.bind annotation modules (names expected by root.jackson_fileset / root.jackson_jaxrs_fileset) -->
+    <copy file="${ivy.lib.dir}/jackson-jakarta-rs-base.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.jakarta.rs.jackson-jakarta-rs-base_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-jakarta-rs-json-provider.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.jakarta.rs.jackson-jakarta-rs-json-provider_2.23.0.jar"/>
+    <copy file="${ivy.lib.dir}/jackson-module-jakarta-xmlbind-annotations.jar" tofile="${ivy.lib.dir}/com.fasterxml.jackson.module.jackson-module-jakarta-xmlbind-annotations_2.23.0.jar"/>
 
     <copy file="${ivy.lib.dir}/slf4j-api.jar" tofile="${ivy.lib.dir}/slf4j.api_2.0.3.jar"/>
     <copy file="${ivy.lib.dir}/slf4j-jdk14.jar" tofile="${ivy.lib.dir}/slf4j.jdk14_1.7.36.jar"/>
@@ -204,10 +237,30 @@
     <copy file="${ivy.lib.dir}/osgi-resource-locator.jar" tofile="${ivy.lib.dir}/org.glassfish.hk2.osgi-resource-locator_1.0.3.jar"/>
     <copy file="${ivy.lib.dir}/hk2-locator.jar" tofile="${ivy.lib.dir}/org.glassfish.hk2.locator_2.6.1.jar"/>
 
-    <copy file="${ivy.lib.dir}/jersey-entity-filtering.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.ext.jersey-entity-filtering_2.41.0.jar"/>            
-    <copy file="${ivy.lib.dir}/jakarta.validation-api.jar" tofile="${ivy.lib.dir}/jakarta.validation.jakarta.validation-api_2.0.2.jar"/>            
-    <copy file="${ivy.lib.dir}/jakarta.xml.bind-api.jar" tofile="${ivy.lib.dir}/jakarta.xml.bind-api_2.3.3.jar"/>            
+    <copy file="${ivy.lib.dir}/jersey-entity-filtering.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.ext.jersey-entity-filtering_2.41.0.jar"/>
 
+    <!-- Jersey 3.1.12 / HK2 3.0.6 / Felix wrappers 6.1.0: names expected by root.jersey_fileset, root.hk2_fileset
+         and root.felix_wrappers_fileset in rules_mk/tools_setup.xml (the _2.41.0 / _2.6.1 copies above are legacy). -->
+    <copy file="${ivy.lib.dir}/jersey-hk2.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.inject.jersey-hk2_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-common.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.core.jersey-common_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-server.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.core.jersey-server_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-client.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.core.jersey-client_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-container-servlet.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.containers.jersey-container-servlet_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-container-servlet-core.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.containers.jersey-container-servlet-core_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-media-json-jackson.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.media.jersey-media-json-jackson_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/jersey-entity-filtering.jar" tofile="${ivy.lib.dir}/org.glassfish.jersey.ext.jersey-entity-filtering_3.1.12.jar"/>
+    <copy file="${ivy.lib.dir}/hk2-api.jar" tofile="${ivy.lib.dir}/org.glassfish.hk2.api_3.0.6.jar"/>
+    <copy file="${ivy.lib.dir}/hk2-locator.jar" tofile="${ivy.lib.dir}/org.glassfish.hk2.locator_3.0.6.jar"/>
+    <copy file="${ivy.lib.dir}/hk2-utils.jar" tofile="${ivy.lib.dir}/org.glassfish.hk2.utils_3.0.6.jar"/>
+    <copy file="${ivy.lib.dir}/aopalliance-repackaged.jar" tofile="${ivy.lib.dir}/org.glassfish.hk2.external.aopalliance-repackaged_3.0.6.jar"/>
+    <copy file="${ivy.lib.dir}/org.apache.felix.http.wrappers.jar" tofile="${ivy.lib.dir}/org.apache.felix.http.wrappers_6.1.0.jar"/>
+    <copy file="${ivy.lib.dir}/jakarta.validation-api.jar" tofile="${ivy.lib.dir}/jakarta.validation.jakarta.validation-api_2.0.2.jar"/>            
+    <!-- overwrite: the tracked jakarta.xml.bind-api_2.3.3.jar is a genuine 2.3.3 jar and must not survive;
+         OSGi imports jakarta.xml.bind [4.0,5). -->
+    <copy file="${ivy.lib.dir}/jakarta.xml.bind-api.jar" tofile="${ivy.lib.dir}/jakarta.xml.bind-api_2.3.3.jar" overwrite="true"/>
+    <!-- Source for root.jaxb_fileset (rules_mk/tools_setup.xml), wrapped into an OSGi bundle by osgi/build.xml
+         and manifest-fixed by fix_osgi_bundles.py. -->
+    <copy file="${ivy.lib.dir}/jakarta.xml.bind-api.jar" tofile="${ivy.lib.dir}/jakarta.xml.bind_4.0.2.jar" overwrite="true"/>
 
     <!-- Fix OSGi manifests for third-party JARs (Java 17 migration) -->
     <exec executable="${python.exec}" failonerror="true">
@@ -222,7 +275,7 @@
          that loads a default configuration context. -->
     <exec executable="${python.exec}" failonerror="true">
       <arg value="${project.root}/build/scripts/patch_axis2_kernel.py"/>
-      <arg value="${ivy.lib.dir}/axis-2/axis2-kernel.jar"/>
+      <arg value="${ivy.lib.dir}/axis-2/axis2-kernel-2.0.2.jar"/>
     </exec>
 
   </target>
@@ -375,17 +428,17 @@
     <mkdir dir="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc"/>
     <copy file="${root.jaf_src}/activation.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/activation.jar"/>
 
-    <copy file="${root.log4j_src}/log4j-1.2-api-2.25.4.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-1.2-api-2.25.4.jar"/>
-    <copy file="${root.log4j_src}/log4j-api-2.25.4.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-api-2.25.4.jar"/>
-    <copy file="${root.log4j_src}/log4j-core-2.25.4.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-core-2.25.4.jar"/>
+    <copy file="${root.log4j_src}/log4j-1.2-api-2.26.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-1.2-api-2.26.1.jar"/>
+    <copy file="${root.log4j_src}/log4j-api-2.26.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-api-2.26.1.jar"/>
+    <copy file="${root.log4j_src}/log4j-core-2.26.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-core-2.26.1.jar"/>
     <copy file="${root.javamail_src}/mail.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/mail.jar"/>
 
-    <copy file="${root.oidc_src}/accessors-smart-2.5.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/accessors-smart-2.4.11.jar"/>
-    <copy file="${root.oidc_src}/json-smart-2.5.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/json-smart-2.4.11.jar"/>
+    <copy file="${root.oidc_src}/accessors-smart-2.6.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/accessors-smart-2.6.1.jar"/>
+    <copy file="${root.oidc_src}/json-smart-2.6.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/json-smart-2.6.1.jar"/>
     <copy file="${root.oidc_src}/content-type-2.3.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/content-type-2.3.jar"/>
     <copy file="${root.oidc_src}/lang-tag-1.7.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/lang-tag-1.7.jar"/>
-    <copy file="${root.oidc_src}/nimbus-jose-jwt-9.40.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/nimbus-jose-jwt-9.40.jar"/>
-    <copy file="${root.oidc_src}/oauth2-oidc-sdk-11.13.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/oauth2-oidc-sdk-11.13.jar"/> 
+    <copy file="${root.oidc_src}/nimbus-jose-jwt-10.10.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/nimbus-jose-jwt-10.10.jar"/>
+    <copy file="${root.oidc_src}/oauth2-oidc-sdk-11.39.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/oidc/oauth2-oidc-sdk-11.39.jar"/> 
 
     <mkdir dir="${project.root.ce_rcp.base.plugin}/jars/common"/>
     <copy file="${project.root.export}/jars/diserverapi.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/common/diserverapi.jar"/>

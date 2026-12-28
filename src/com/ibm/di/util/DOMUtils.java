@@ -123,7 +123,7 @@ public class DOMUtils {
 	}
 
 	public static DocumentBuilder getDOMParser() throws Exception {
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		DocumentBuilderFactory factory = XMLSecurity.harden(DocumentBuilderFactory.newInstance());
 		factory.setNamespaceAware(true);
 		return factory.newDocumentBuilder();
 	}

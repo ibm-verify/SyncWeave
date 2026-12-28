@@ -41,7 +41,7 @@ set PATH=%TDI_SOLDIR%\libs;%PATH%
 rem Take the supported env variables and pass them to Java program
 
 rem Log4j2 configuration file
-set LOG_4J="-Dlog4j2.configurationFile=file:///%TDI_SOLDIR:\=/%/etc/log4j2.xml"
+set LOG_4J="-Dlog4j2.configurationFile=file:etc/log4j2.xml"
 
 rem Java Util Logging configuration
 set JAVA_LOGGING="-Djava.util.logging.config.file=%TDI_SOLDIR%\etc\logging.properties"

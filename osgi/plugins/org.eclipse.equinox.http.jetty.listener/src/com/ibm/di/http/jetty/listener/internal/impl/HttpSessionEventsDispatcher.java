@@ -8,8 +8,8 @@ package com.ibm.di.http.jetty.listener.internal.impl;
 import java.util.LinkedList;
 import java.util.List;
 
-import javax.servlet.http.HttpSessionEvent;
-import javax.servlet.http.HttpSessionListener;
+import jakarta.servlet.http.HttpSessionEvent;
+import jakarta.servlet.http.HttpSessionListener;
 
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;

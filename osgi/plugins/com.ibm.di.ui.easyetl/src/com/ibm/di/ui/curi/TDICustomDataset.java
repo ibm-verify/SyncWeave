@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.ibm.di.config.interfaces.AssemblyLineConfig;
 import com.ibm.di.config.interfaces.AttributeMapItem;
