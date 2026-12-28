@@ -39,45 +39,38 @@ mkdir -p "$tmpdir"
 #
 # Function to fix javax.inject JAR
 #
-fix_javax_inject() {
-    jar="$libdir/javax.inject.jar"
-    
+fix_jakarta_inject() {
+    jar="$libdir/jakarta.inject-api.jar"
+
     if [ ! -f "$jar" ] ; then
-        echo "Warning> javax.inject.jar not found, skipping"
+        echo "Warning> jakarta.inject-api.jar not found, skipping"
         return
     fi
-    
-    echo "Fixing OSGi manifest for: javax.inject.jar"
-    
-    # Extract the JAR
-    workdir="$tmpdir/javax.inject"
+
+    echo "Fixing OSGi manifest for: jakarta.inject-api"
+
+    workdir="$tmpdir/jakarta.inject"
     mkdir -p "$workdir"
     cd "$workdir"
     jar xf "$jar"
     mkdir -p META-INF
-    
-    # Create proper OSGi manifest
+
     cat > META-INF/MANIFEST.MF << 'EOF'
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: javax.inject
-Bundle-SymbolicName: javax.inject
-Bundle-Version: 1.0.0
-Bundle-Vendor: JSR-330
-Export-Package: javax.inject;version="1.0.0"
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-Name: Jakarta Dependency Injection API
+Bundle-SymbolicName: jakarta.inject
+Bundle-Version: 2.0.1
+Bundle-Vendor: Eclipse Foundation
+Export-Package: jakarta.inject;version="2.0.1"
+Bundle-RequiredExecutionEnvironment: JavaSE-11
 
 EOF
-    
-    # Repackage with new manifest
+
     jar cfm "$jar.new" META-INF/MANIFEST.MF .
     mv "$jar.new" "$jar"
-    
-    # Rename to OSGi convention
-    mv "$jar" "$libdir/javax.inject_1.0.0.jar"
-    
     cd - > /dev/null
-    echo "  -> Created javax.inject_1.0.0.jar with proper OSGi manifest"
+    echo "  -> Fixed jakarta.inject-api manifest"
 }
 
 #
@@ -160,50 +153,50 @@ EOF
 }
 
 #
-# Function to fix javax.xml.bind
+# Function to fix jakarta.xml.bind-api
 #
-fix_javax_xml_bind() {
-    jar="$libdir/javax.xml.bind_2.3.1.jar"
-    
+fix_jakarta_xml_bind() {
+    jar="$libdir/jakarta.xml.bind_4.0.2.jar"
+
     if [ ! -f "$jar" ] ; then
-        echo "Warning> javax.xml.bind_2.3.1 JAR not found, skipping"
+        echo "Warning> jakarta.xml.bind_4.0.2 JAR not found, skipping"
         return
     fi
-    
-    echo "Fixing OSGi manifest for: javax.xml.bind_2.3.1"
-    
-    workdir="$tmpdir/javax-xml-bind-2.3.1"
+
+    echo "Fixing OSGi manifest for: jakarta.xml.bind_4.0.2"
+
+    workdir="$tmpdir/jakarta-xml-bind-4.0.2"
     mkdir -p "$workdir"
     cd "$workdir"
     jar xf "$jar"
-    
+
     cat > META-INF/MANIFEST.MF << 'EOF'
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
-Bundle-Name: JAXB API
-Bundle-SymbolicName: javax.xml.bind
-Bundle-Version: 2.3.1
-Bundle-Vendor: Oracle
-Export-Package: javax.xml.bind;version="2.3.1",
- javax.xml.bind.annotation;version="2.3.1",
- javax.xml.bind.annotation.adapters;version="2.3.1",
- javax.xml.bind.attachment;version="2.3.1",
- javax.xml.bind.helpers;version="2.3.1",
- javax.xml.bind.util;version="2.3.1"
-Import-Package: javax.activation;resolution:=optional,
+Bundle-Name: Jakarta XML Binding API
+Bundle-SymbolicName: jakarta.xml.bind
+Bundle-Version: 4.0.2
+Bundle-Vendor: Eclipse Foundation
+Export-Package: jakarta.xml.bind;version="4.0.2",
+ jakarta.xml.bind.annotation;version="4.0.2",
+ jakarta.xml.bind.annotation.adapters;version="4.0.2",
+ jakarta.xml.bind.attachment;version="4.0.2",
+ jakarta.xml.bind.helpers;version="4.0.2",
+ jakarta.xml.bind.util;version="4.0.2"
+Import-Package: jakarta.activation;resolution:=optional,
  javax.xml.namespace,
  javax.xml.stream,
  javax.xml.transform,
  javax.xml.transform.stream,
  org.w3c.dom
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-11
 
 EOF
-    
+
     jar cfm "$jar.new" META-INF/MANIFEST.MF .
     mv "$jar.new" "$jar"
     cd - > /dev/null
-    echo "  -> Fixed javax.xml.bind_2.3.1 manifest"
+    echo "  -> Fixed jakarta.xml.bind_4.0.2 manifest"
 }
 
 #
@@ -406,10 +399,10 @@ EOF
 echo "Fixing OSGi bundles in: $libdir"
 echo ""
 
-fix_javax_inject
+fix_jakarta_inject
 fix_slf4j_api
 fix_slf4j_jdk
-fix_javax_xml_bind
+fix_jakarta_xml_bind
 fix_org_ow2_asm
 fix_org_ow2_asm_commons
 fix_org_ow2_asm_tree

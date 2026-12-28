@@ -20,7 +20,7 @@
 			</element>
 			<element name="serverVersion" type="string">
 				<annotation>
-					<documentation>The Server version. An example: 1.0.0-08/21/2026</documentation>
+					<documentation>The Server version. An example: 1.1.0-12/21/2026</documentation>
 				</annotation></element>
 			<element name="ipAddress" type="string">
 				<annotation>

@@ -12,6 +12,6 @@
 // kkolev: After generation of the java code I renamed the class names matching: <name>Type to <name>. The only other thing changed 
 // should be the ObjectFactory class. 
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://www.ibm.com/xmlns/prod/scmp", elementFormDefault = javax.xml.bind.annotation.XmlNsForm.QUALIFIED)
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://www.ibm.com/xmlns/prod/scmp", elementFormDefault = jakarta.xml.bind.annotation.XmlNsForm.QUALIFIED)
 package com.ibm.di.tp.server.model.config;
 

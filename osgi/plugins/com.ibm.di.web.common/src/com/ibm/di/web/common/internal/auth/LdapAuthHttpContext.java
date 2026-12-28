@@ -125,7 +125,7 @@ public class LdapAuthHttpContext extends LocalApiAuthHttpContext {
 		if (propVal != null)
 			ldapGroupUrl = propVal;
 	}
-	
+
 	public static Properties getProperties() {
 		return WebSecuritySettings.getSharedProperties();
 	}
@@ -200,7 +200,6 @@ public class LdapAuthHttpContext extends LocalApiAuthHttpContext {
 			if (addr.isAnyLocalAddress() || addr.isLoopbackAddress())
 				return true;
 
-			// Check if the address is defined on any interface
 			try {
 				return NetworkInterface.getByInetAddress(addr) != null;
 			} catch (Exception e) {
@@ -216,9 +215,8 @@ public class LdapAuthHttpContext extends LocalApiAuthHttpContext {
 
 		if (authTypeNotAllowed.equals(method)) {
 			return false;
-			
+
 		} else if (username != null && authTypeProperties.equals(method)) {
-			// -- Properties authentication
 			String propname = "dashboard.auth.user." + username;
 			if (props != null) {
 				Object pwd = props.get(propname);
@@ -229,17 +227,11 @@ public class LdapAuthHttpContext extends LocalApiAuthHttpContext {
 			return false;
 
 		} else if (username != null && authTypeLdap.equals(method)) {
-			// -- LDAP authentication
 			try {
 				String dn = username;
 				InitialLdapContext ldap = null;
 
 				if (username.matches(".*@.*")) {
-					/*
-					 * Do a lookup using the mail attribute for a match We set
-					 * the limit to 2 entries so we can detect if the result is
-					 * unique
-					 */
 					ldap = getLdapContext(null, null);
 					SearchControls cons = new SearchControls();
 					cons.setCountLimit(2);
@@ -251,7 +243,6 @@ public class LdapAuthHttpContext extends LocalApiAuthHttpContext {
 						SearchResult next = result.nextElement();
 						dn = next.getNameInNamespace();
 					}
-					// -- got one entry, now check if there is another
 					if (result != null && result.hasMore()) {
 						dn = null;
 					}

@@ -25,12 +25,12 @@ set PATH=%TDI_JAVA_BIN_DIR%;%TDI_LIB_DIR%;%PATH%
 rem use the trustore and keystore properties if server is running with 
 rem property "api.remote.ssl.on" set to true
 rem for eg :
-rem use -D -Djavax.net.ssl.trustStore=serverapi\testadmin.jks -Djavax.net.ssl.keyStore=serverapi\testadmin.jks -Djavax.net.ssl.keyStorePassword=administrator -Djavax.net.ssl.trustStorePassword=administrator
+rem use -D -Djavax.net.ssl.trustStore=serverapi\testadmin.jks -Djavax.net.ssl.keyStore=serverapi\testadmin.jks -Djavax.net.ssl.keyStorePassword=<keystore_password> -Djavax.net.ssl.trustStorePassword=<truststore_password>
 
 set COMMON_JARS_PATH=%TDI_HOME_DIR%\jars\common
 set THRD_IBM_JAR_PATH=%TDI_HOME_DIR%\jars\3rdparty\IBM
 set THRD_OTHERS_JAR_PATH=%TDI_HOME_DIR%\jars\3rdparty\others
-set JAR_FILES=%COMMON_JARS_PATH%\cli.jar;%COMMON_JARS_PATH%\diserverapi.jar;%COMMON_JARS_PATH%\diserverapirmi.jar;%COMMON_JARS_PATH%\miconfig.jar;%COMMON_JARS_PATH%\miserver.jar;%COMMON_JARS_PATH%\mmconfig.jar;%THRD_OTHERS_JAR_PATH%\log4j-1.2-api-2.25.4.jar;%THRD_OTHERS_JAR_PATH%\log4j-api-2.25.4.jar;%THRD_OTHERS_JAR_PATH%\log4j-core-2.25.4.jar;%THRD_IBM_JAR_PATH%\icu4j-51_1.jar;%THRD_IBM_JAR_PATH%\ITLMToolkit.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar;%THRD_IBM_JAR_PATH%\jlog.jar;%THRD_OTHERS_JAR_PATH%\mail.jar;%THRD_OTHERS_JAR_PATH%\activation.jar
+set JAR_FILES=%COMMON_JARS_PATH%\cli.jar;%COMMON_JARS_PATH%\diserverapi.jar;%COMMON_JARS_PATH%\diserverapirmi.jar;%COMMON_JARS_PATH%\miconfig.jar;%COMMON_JARS_PATH%\miserver.jar;%COMMON_JARS_PATH%\mmconfig.jar;%THRD_OTHERS_JAR_PATH%\log4j-1.2-api-2.26.1.jar;%THRD_OTHERS_JAR_PATH%\log4j-api-2.26.1.jar;%THRD_OTHERS_JAR_PATH%\log4j-core-2.26.1.jar;%THRD_IBM_JAR_PATH%\icu4j-51_1.jar;%THRD_IBM_JAR_PATH%\ITLMToolkit.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar;%THRD_IBM_JAR_PATH%\jlog.jar;%THRD_OTHERS_JAR_PATH%\mail.jar;%THRD_OTHERS_JAR_PATH%\activation.jar
 
 rem Take the supported env variables and pass them to Java program
 

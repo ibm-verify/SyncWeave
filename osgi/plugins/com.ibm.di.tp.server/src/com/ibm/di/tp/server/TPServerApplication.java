@@ -5,12 +5,16 @@
  */
 package com.ibm.di.tp.server;
 
-import javax.ws.rs.ext.ContextResolver;
-import javax.ws.rs.ext.Provider;
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import jakarta.ws.rs.core.Application;
+import jakarta.ws.rs.ext.ContextResolver;
+import jakarta.ws.rs.ext.Provider;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,16 +24,15 @@ import com.ibm.di.tp.server.handler.node.TPNodeFeed;
 import com.ibm.di.tp.server.model.config.ObjectFactory;
 
 /**
- * This is the class representing a JAX-RS {@link ResourceConfig}. This is the entry
- * point in the JAX-RS framework. <br>
+ * JAX-RS {@link Application} for the Touchpoint Server REST endpoint.<br>
  * <br>
  * <b>Note:</b> This class is for internal usage only. Any dependency from the
  * end-user will not be supported. Changes to this class will happen without a
  * warning.
- * 
+ *
  * @since 7.1
  */
-public class TPServerApplication extends ResourceConfig {
+public class TPServerApplication extends Application {
 
 	/**
 	 * Copyright.
@@ -39,14 +42,20 @@ public class TPServerApplication extends ResourceConfig {
 
 	private static final Logger log = LoggerFactory.getLogger("com.ibm.di.tp.server");
 
-	public TPServerApplication() {
-		// Register classes (per-request instances)
-		register(Initializer.class);
-		register(SCMPExceptionMapper.class);
+	@Override
+	public Set<Class<?>> getClasses() {
+		return new HashSet<>(Arrays.asList(
+			Initializer.class,
+			SCMPExceptionMapper.class
+		));
+	}
 
-		// Register singletons
-		register(new TPNodeFeed());
-		register(new CustomJAXBContextResolver());
+	@Override
+	public Set<Object> getSingletons() {
+		return new HashSet<>(Arrays.asList(
+			new TPNodeFeed(),
+			new CustomJAXBContextResolver()
+		));
 	}
 
 	public static Logger getLog() {

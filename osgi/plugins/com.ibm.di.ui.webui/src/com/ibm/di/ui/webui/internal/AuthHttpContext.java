@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.URL;
-import java.util.*;  
+import java.util.*;
 
 import javax.naming.Context;
 import javax.naming.NamingEnumeration;
@@ -31,16 +31,14 @@ import org.osgi.service.http.HttpContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/* 
+/*
 ISDIDEV-552
-PropertiesFile ->  
+PropertiesFile ->
 to update the property value in solution.prop file during runtime
 */
 import com.ibm.di.util.PropertiesFile;
 
-import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
-
-public class AuthHttpContext extends LocalApiAuthHttpContext {
+public class AuthHttpContext implements HttpContext {
 	
 	public final static String PROP_DASHBOARD_AUTH = "dashboard.auth";
 	public final static String PROP_DASHBOARD_AUTH_WELCOME = "dashboard.auth.welcome.message";
@@ -75,9 +73,9 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 	private String remote = null;
 	
 	/**
-	 * Auth enabled
+	 * Auth enabled (dashboard-level check; distinct from parent's authEnabled)
 	 */
-	private boolean authEnabled;
+	private boolean dashboardAuthEnabled;
 	
 	/**
 	 * LDAP Params
@@ -100,18 +98,29 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 	static int cnt;
 	static boolean user_locked = false;
 	static Date start_time, end_time;
+
+	private static final String MAX_AGE_PROPERTY = "sdi.maxAge";
+	private Integer sessionMaxAge = 3 * 60;
 	/**
-	 * 
+	 *
 	 */
 	private boolean debug = Boolean.getBoolean("dashboard.auth.debug");
 	
 	private Dictionary<Object, Object> props;
 
+	/** Wired by AppActivator; used only by subclasses that do LocalApi auth (not this class). */
+	private volatile Object apiService;
+
+	/**
+	 * The default HttpContext used for resource/MIME-type delegation.
+	 */
+	private final HttpContext localDefaultHttpContext;
+
 	public AuthHttpContext(HttpContext defaultHttpContext, Dictionary<Object, Object> props) {
-		super(defaultHttpContext, props);
+		this.localDefaultHttpContext = defaultHttpContext;
 
 		Object propVal = props.get(PROP_DASHBOARD_AUTH);
-		this.authEnabled = Boolean.parseBoolean(propVal != null ? propVal.toString() : null);
+		this.dashboardAuthEnabled = Boolean.parseBoolean(propVal != null ? propVal.toString() : null);
 		
 		propVal = props.get(PROP_DASHBOARD_AUTH_LOCALHOST);
 		if(propVal != null)
@@ -138,7 +147,7 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 	
 	public void refresh(Map<String, String> props) {
 		String propVal = props.get(PROP_DASHBOARD_AUTH);
-		this.authEnabled = Boolean.parseBoolean(propVal != null ? propVal : null);
+		this.dashboardAuthEnabled = Boolean.parseBoolean(propVal != null ? propVal : null);
 		
 		propVal = props.get(PROP_DASHBOARD_AUTH_LOCALHOST);
 		if(propVal != null)
@@ -158,6 +167,52 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 	}
 	
 	/**
+	 * Accept the server API service. Typed as Object so AppActivator does not
+	 * need to import IServerAPIConnectionService.
+	 */
+	public synchronized void setApiService(Object srvc) {
+		this.apiService = srvc;
+	}
+
+	// -----------------------------------------------------------------------
+	// Session helpers
+	// -----------------------------------------------------------------------
+
+	protected void setMaxAge(HttpSession session) {
+		session.setAttribute(MAX_AGE_PROPERTY,
+				Long.valueOf(java.time.Instant.now().getEpochSecond() + sessionMaxAge));
+	}
+
+	protected boolean sessionHasExpired(HttpSession session) {
+		Object maxAgeObj = session.getAttribute(MAX_AGE_PROPERTY);
+		if (maxAgeObj == null) {
+			setMaxAge(session);
+			return false;
+		}
+		return ((Long) maxAgeObj) < java.time.Instant.now().getEpochSecond();
+	}
+
+	protected void invalidateSession(HttpServletResponse response, HttpSession session) {
+		if (session != null) {
+			Cookie cookie = new Cookie("SDISessionID", null);
+			cookie.setMaxAge(0);
+			cookie.setPath("/");
+			cookie.setHttpOnly(true);
+			response.addCookie(cookie);
+			try {
+				session.invalidate();
+			} catch (IllegalStateException e) {
+				// already invalidated — nothing to do
+			}
+		}
+	}
+
+	@Override
+	public String getMimeType(String name) {
+		return localDefaultHttpContext != null ? localDefaultHttpContext.getMimeType(name) : null;
+	}
+
+	/**
 	 * @return null
 	 */
 	@Override
@@ -165,7 +220,7 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 		if(name != null && name.indexOf("//") != -1) {
 			name = name.replaceAll("//", "/");
 		}
-		return super.getResource(name);
+		return localDefaultHttpContext != null ? localDefaultHttpContext.getResource(name) : null;
 	}
 
 	
@@ -180,7 +235,7 @@ public class AuthHttpContext extends LocalApiAuthHttpContext {
 		response.setHeader("Set-Cookie", "SameSite=Strict;HttpOnly=true;");	
 		response.setHeader("Server", "unknown");
 
-		if(!this.authEnabled) {
+		if(!this.dashboardAuthEnabled) {
 			return true;
 		}
 

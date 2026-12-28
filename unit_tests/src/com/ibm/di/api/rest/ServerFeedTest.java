@@ -16,7 +16,7 @@ import static com.ibm.di.api.rest.internal.AppConstants.REL_NOTIFY;
 import static com.ibm.di.api.rest.internal.AppConstants.REL_SELF;
 import static com.ibm.di.api.rest.internal.AppConstants.REL_SHUTDOWN;
 
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 
 import com.ibm.di.web.common.atom.AtomEntry;
 import com.ibm.di.web.common.atom.AtomFeed;

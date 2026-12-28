@@ -12,7 +12,7 @@ import java.net.URL;
 import java.net.URLConnection;
 
 import com.ibm.di.web.common.atom.AtomText;
-import javax.xml.bind.JAXBException;
+import jakarta.xml.bind.JAXBException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

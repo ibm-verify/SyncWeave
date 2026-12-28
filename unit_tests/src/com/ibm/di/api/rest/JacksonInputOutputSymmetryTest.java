@@ -12,7 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.Arrays;
 
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 
 import org.apache.wink.common.model.atom.AtomEntry;
 import org.apache.wink.providers.jackson.WinkJacksonJaxbJsonProvider;

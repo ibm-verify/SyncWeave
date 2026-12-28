@@ -11,16 +11,16 @@ import java.io.OutputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.Produces;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.ext.MessageBodyReader;
-import javax.ws.rs.ext.MessageBodyWriter;
-import javax.ws.rs.ext.Provider;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.ext.MessageBodyReader;
+import jakarta.ws.rs.ext.MessageBodyWriter;
+import jakarta.ws.rs.ext.Provider;
 
-import com.fasterxml.jackson.jaxrs.json.JacksonJaxbJsonProvider;
+import com.fasterxml.jackson.jakarta.rs.json.JacksonXmlBindJsonProvider;
 
 import com.ibm.di.ui.easyetl.bind.Logsearch;
 
@@ -45,11 +45,11 @@ public class CustomMedia2JaxbJSONProvider implements MessageBodyReader<Object>, 
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 	
 	public final static String MT_LOGSEARCH = "application/json+log";
-	
-	private JacksonJaxbJsonProvider provider;
+
+	private JacksonXmlBindJsonProvider provider;
 
 	public CustomMedia2JaxbJSONProvider() {
-		provider = new JacksonJaxbJsonProvider();
+		provider = new JacksonXmlBindJsonProvider();
 	}
 
 	public long getSize(Object arg0, Class<?> arg1, Type arg2, Annotation[] arg3, MediaType arg4) {

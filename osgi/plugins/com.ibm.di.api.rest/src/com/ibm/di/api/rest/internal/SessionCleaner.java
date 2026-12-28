@@ -7,9 +7,9 @@ package com.ibm.di.api.rest.internal;
 
 import javax.jms.JMSException;
 import javax.jms.QueueSession;
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpSessionEvent;
-import javax.servlet.http.HttpSessionListener;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpSessionEvent;
+import jakarta.servlet.http.HttpSessionListener;
 
 import com.ibm.di.web.common.atom.AtomText;
 import org.slf4j.Logger;

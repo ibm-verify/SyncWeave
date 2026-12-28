@@ -3,13 +3,6 @@ Bundle-ManifestVersion: 2
 Bundle-Name: JAX-RS
 Bundle-SymbolicName: com.ibm.di.jaxrs;singleton:=true
 Bundle-Version: 1.0.0.qualifier
-Bundle-ClassPath: .
 Bundle-Vendor: IBM
-Export-Package: javax.ws.rs;version="2.1";uses:="javax.ws.rs.core",
- javax.ws.rs.client;version="2.1";uses:="javax.ws.rs.core,javax.ws.rs.ext",
- javax.ws.rs.container;version="2.1";uses:="javax.ws.rs.core,javax.ws.rs.ext",
- javax.ws.rs.core;version="2.1";uses:="javax.ws.rs.ext",
- javax.ws.rs.ext;version="2.1";uses:="javax.ws.rs.core",
- javax.ws.rs.sse;version="2.1";uses:="javax.ws.rs.core,javax.ws.rs.ext"
 Bundle-RequiredExecutionEnvironment: JavaSE-21
-Require-Bundle: javax.ws.rs-api;bundle-version="[2.1,3.0)"
+Require-Bundle: jakarta.ws.rs-api;bundle-version="[3.1,4.0)";visibility:=reexport

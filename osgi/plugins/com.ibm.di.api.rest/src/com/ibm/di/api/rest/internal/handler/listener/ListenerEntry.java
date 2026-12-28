@@ -10,14 +10,14 @@ import java.net.URI;
 import java.rmi.RemoteException;
 
 import com.ibm.di.web.common.atom.AtomText;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.UriInfo;
-import javax.xml.bind.annotation.XmlValue;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import jakarta.xml.bind.annotation.XmlValue;
 
 import com.ibm.di.web.common.atom.AtomContent;
 import com.ibm.di.web.common.atom.AtomEntry;

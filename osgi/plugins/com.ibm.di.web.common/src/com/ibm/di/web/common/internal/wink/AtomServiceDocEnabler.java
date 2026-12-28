@@ -5,12 +5,15 @@
  */
 package com.ibm.di.web.common.internal.wink;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.Collections;
+import java.util.Set;
+
+import jakarta.ws.rs.core.Application;
 
 /**
  * Responsible for enabling Atom Service Document auto-generation as the root
- * resource. For this purpose we need to configure Jersey's
- * technology appropriately.<br>
+ * resource. Exposes itself as a JAX-RS {@link Application}; the concrete
+ * Jersey wiring is provided by {@code com.ibm.di.jaxrs.impl}.<br>
  * <br>
  * <b>Note:</b> This class is for internal usage only. Any dependency from the
  * end-user will not be supported. Changes to this class will happen without a
@@ -18,7 +21,7 @@ import org.glassfish.jersey.server.ResourceConfig;
  *
  * @since 7.2
  */
-public class AtomServiceDocEnabler extends ResourceConfig {
+public class AtomServiceDocEnabler extends Application {
 	/**
 	 * Copyright.
 	 */
@@ -26,16 +29,11 @@ public class AtomServiceDocEnabler extends ResourceConfig {
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
 	/**
-	 * Constructor that configures Jersey for Atom Service Document support.
-	 * In Jersey, we configure this through ResourceConfig properties.
+	 * Returns an empty set; resource and provider classes are registered
+	 * programmatically by the caller via the JAX-RS runtime.
 	 */
-	public AtomServiceDocEnabler() {
-		super();
-		
-		// Jersey configuration for Atom Service Document
-		// Note: Jersey doesn't have a direct equivalent to Wink's "wink.rootResource"
-		// The Atom service document functionality will need to be implemented
-		// through JAX-RS resources and providers registered in the Application class
-		property("jersey.config.server.wadl.disableWadl", "false");
+	@Override
+	public Set<Class<?>> getClasses() {
+		return Collections.emptySet();
 	}
 }

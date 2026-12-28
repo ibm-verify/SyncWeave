@@ -27,7 +27,7 @@
     </description>
 
     <property name="install.build.path" location="${project.root.ship}/install" />
-    <property name="archive.root" location="${install.build.path}/SyncWeave-1.0.0-"/>
+    <property name="archive.root" location="${install.build.path}/SyncWeave-${project.tdi.version}-"/>
     <property name="jre.root" location="${project.adks_home}/ibm/jre"/>
     <property name="install.bin" location="${project.root}/install/bin"/>
     <property name="install.license" location="${project.root}/install/lib/license"/>
@@ -126,8 +126,11 @@
 
             <copy file="${install.bin}/install.sh" 
                         tofile="${stage.dir}/install_ce.sh" if:set="isCEUNIX"/>
-            <copy file="${install.bin}/install.sh" 
+            <copy file="${install.bin}/install.sh"
                         tofile="${stage.dir}/install_server.sh" if:set="isUNIX"/>
+            <!-- Stage the script used to upgrade an existing installation. -->
+            <copy file="${install.bin}/applyUpdates.sh"
+                        tofile="${stage.dir}/applyUpdates.sh" if:set="isUNIX"/>
             <!-- Stage the files which are specific to Windows. -->
             <copy todir="${stage.dir}" unless:set="isUNIX">
                 <fileset dir="${project.root.img.zips_bundles}">
@@ -296,8 +299,10 @@
         </copy>
         <copy file="${install.bin}/install.vbs" 
                         tofile="${stage.dir}/install_ce.vbs"/>
-        <copy file="${install.bin}/install.vbs" 
+        <copy file="${install.bin}/install.vbs"
                         tofile="${stage.dir}/install_server.vbs"/>
+        <copy file="${install.bin}/applyUpdates.vbs"
+                        tofile="${stage.dir}/applyUpdates.vbs"/>
         <copy file="${install.bin}/eclipsece.zip"
                         tofile="${stage.dir}/eclipsece.zip"/>
         <mkdir dir="${stage.dir}/bin"/>

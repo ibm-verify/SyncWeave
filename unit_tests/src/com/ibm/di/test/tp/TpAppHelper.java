@@ -15,9 +15,9 @@ import java.net.URL;
 import java.util.List;
 import java.util.Map;
 
-import javax.ws.rs.HttpMethod;
-import javax.ws.rs.core.MediaType;
-import javax.xml.bind.JAXBException;
+import jakarta.ws.rs.HttpMethod;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.xml.bind.JAXBException;
 
 import com.ibm.di.web.common.atom.AtomEntry;
 import com.ibm.di.web.common.atom.AtomFeed;

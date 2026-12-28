@@ -5,25 +5,24 @@
  */
 package com.ibm.di.ui.easyetl.internal;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.ibm.di.ui.curi.CuriHandler;
 import com.ibm.di.ui.curi.CustomMedia2JaxbJSONProvider;
 
-public class CuriApplication extends ResourceConfig {
+public class CuriApplication extends jakarta.ws.rs.core.Application {
 
     @SuppressWarnings("unused")
     private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-    public CuriApplication() {
-
-        // Lifecycle / bootstrap
-        register(AppInitializer.class);
-
-        // Resources
-        register(CuriHandler.class);
-
-        // Providers
-        register(CustomMedia2JaxbJSONProvider.class);
+    @Override
+    public Set<Class<?>> getClasses() {
+        return new HashSet<>(Arrays.asList(
+            AppInitializer.class,
+            CuriHandler.class,
+            CustomMedia2JaxbJSONProvider.class
+        ));
     }
 }

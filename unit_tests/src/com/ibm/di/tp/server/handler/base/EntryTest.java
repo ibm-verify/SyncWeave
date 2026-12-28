@@ -8,7 +8,7 @@ import static com.ibm.di.test.utils.atom.AtomUtils.deserializeEntry;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 
-import javax.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.UriInfo;
 
 import com.ibm.di.web.common.atom.AtomEntry;
 import org.junit.Test;

@@ -39,7 +39,7 @@ init_environment()
 setup_sdi_software()
 {
     # Set up our Java path
-    export JAVA_HOME=/adks/ibm/jdk/jdk-11.0.19+7/
+    export JAVA_HOME=/adks/ibm/jdk/jdk-21.0.13.10/
 
     export PATH="$JAVA_HOME/bin:/bin:$PATH"
     export CONTAINER_BUILD=1

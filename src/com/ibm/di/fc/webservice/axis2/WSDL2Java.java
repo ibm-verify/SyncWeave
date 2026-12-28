@@ -320,7 +320,7 @@ public class WSDL2Java {
             CommandLineOptionParser parser = new CommandLineOptionParser(argsArray);
             
             // Create the code generation configuration
-            // In Axis2 1.8.2, CodeGenConfiguration has a no-arg constructor
+            // In Axis2 2.0.2, CodeGenConfiguration has a no-arg constructor
             // and we populate it using the parser's options
             CodeGenConfiguration config = new CodeGenConfiguration();
             

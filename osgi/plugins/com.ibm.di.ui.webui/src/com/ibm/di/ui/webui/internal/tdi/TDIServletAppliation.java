@@ -5,7 +5,10 @@
  */
 package com.ibm.di.ui.webui.internal.tdi;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.ws.rs.core.Application;
 
 import com.ibm.di.ui.webui.internal.AppInitializer;
 import com.ibm.di.ui.webui.internal.CustomMedia2JaxbJSONProvider;
@@ -20,21 +23,28 @@ import com.ibm.di.ui.webui.internal.CustomMedia2JaxbJSONProvider;
  * 
  * @since 7.2
  */
-public class TDIServletAppliation extends ResourceConfig {
+public class TDIServletAppliation extends Application {
 	/**
 	 * Copyright.
 	 */
 	@SuppressWarnings("unused")
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-	public TDIServletAppliation() {
+	@Override
+	public Set<Class<?>> getClasses() {
+		Set<Class<?>> classes = new HashSet<>();
 		// Lifecycle / bootstrap
-		register(AppInitializer.class);
-
+		classes.add(AppInitializer.class);
 		// Providers
-		register(CustomMedia2JaxbJSONProvider.class);
+		classes.add(CustomMedia2JaxbJSONProvider.class);
+		return classes;
+	}
 
+	@Override
+	public Set<Object> getSingletons() {
+		Set<Object> singletons = new HashSet<>();
 		// Resources (singletons)
-		register(new TDIAlHandler());
+		singletons.add(new TDIAlHandler());
+		return singletons;
 	}
 }

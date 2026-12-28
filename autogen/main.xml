@@ -82,7 +82,7 @@
   <property name="TargetLDAPSyncConfig"  value="LDAPSync/LDAPSync/LDAPSync.xml"/>
 
   <!-- CLASSPATH for IDILoader.jar. -->
-  <property name="loaderclasspath" value="jars/3rdparty/others/log4j-1.2-api-2.25.4.jar jars/3rdparty/others/log4j-api-2.25.4.jar jars/3rdparty/others/log4j-core-2.25.4.jar" />
+  <property name="loaderclasspath" value="jars/3rdparty/others/log4j-1.2-api-2.26.1.jar jars/3rdparty/others/log4j-api-2.26.1.jar jars/3rdparty/others/log4j-core-2.26.1.jar" />
 
   <target name="depend" >
     <depend srcdir="${project.root.server.src}" destdir="${build}" cache="servercache" closure="yes"/>
@@ -273,9 +273,9 @@
     <copy file="${root.axis2_src}/xalan-2.7.3.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/IBM/axis2/xalan-2.7.3.jar"/>
     <mkdir dir="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others"/>
     <copy file="${root.jaf_src}/activation.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/activation.jar"/>
-    <copy file="${root.log4j_src}/log4j-1.2-api-2.25.4.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-1.2-api-2.25.4.jar"/>
-    <copy file="${root.log4j_src}/log4j-api-2.25.4.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-api-2.25.4.jar"/>
-    <copy file="${root.log4j_src}/log4j-core-2.25.4.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-core-2.25.4.jar"/>
+    <copy file="${root.log4j_src}/log4j-1.2-api-2.26.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-1.2-api-2.26.1.jar"/>
+    <copy file="${root.log4j_src}/log4j-api-2.26.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-api-2.26.1.jar"/>
+    <copy file="${root.log4j_src}/log4j-core-2.26.1.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/log4j-core-2.26.1.jar"/>
     <copy file="${root.javamail_src}/mail.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/3rdparty/others/mail.jar"/>
     <mkdir dir="${project.root.ce_rcp.base.plugin}/jars/common"/>
     <copy file="${project.root.export}/jars/diserverapi.jar" tofile="${project.root.ce_rcp.base.plugin}/jars/common/diserverapi.jar"/>

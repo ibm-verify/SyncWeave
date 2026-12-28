@@ -5,33 +5,40 @@
  */
 package com.ibm.tdi.rest;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.ws.rs.core.Application;
 
 /**
- * 
- * <br>
- * <br>
- * <b>Note:</b> This class is for internal usage only. Any dependency from the
- * end-user will not be supported. Changes to this class will happen without a
- * warning.
- * 
+ * JAX-RS Application for the SDI Common REST API.
+ * Uses jakarta.ws.rs.core.Application directly to avoid any dependency on
+ * Jersey-specific ResourceConfig, which references javax.ws.rs types that
+ * are not on the build classpath for this bundle.
+ *
  * @since 7.2
  */
-public class CommonRestApplication extends ResourceConfig {
+public class CommonRestApplication extends Application {
 	/**
 	 * Copyright.
 	 */
 	@SuppressWarnings("unused")
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-	public CommonRestApplication() {
-		// Register classes (per-request instances)
-		register(AppInitializer.class);
+	@Override
+	public Set<Class<?>> getClasses() {
+		Set<Class<?>> classes = new HashSet<>();
+		classes.add(AppInitializer.class);
+		return classes;
+	}
 
-		// Register singletons (shared instances between requests)
-		register(new ALHandler());
-		if(Boolean.getBoolean("com.ibm.tdi.rest.master.server")) {
-			register(new MasterServer());
+	@Override
+	public Set<Object> getSingletons() {
+		Set<Object> singletons = new HashSet<>();
+		singletons.add(new ALHandler());
+		if (Boolean.getBoolean("com.ibm.tdi.rest.master.server")) {
+			singletons.add(new MasterServer());
 		}
+		return singletons;
 	}
 }

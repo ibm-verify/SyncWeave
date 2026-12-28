@@ -17,34 +17,34 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Vector;
 
-import javax.mail.Flags;
-import javax.mail.Folder;
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.Multipart;
-import javax.mail.Session;
-import javax.mail.Store;
-import javax.mail.URLName;
-import javax.mail.Flags.Flag;
-import javax.mail.event.MessageCountEvent;
-import javax.mail.event.MessageCountListener;
-import javax.mail.search.AndTerm;
-import javax.mail.search.BodyTerm;
-import javax.mail.search.ComparisonTerm;
-import javax.mail.search.FlagTerm;
-import javax.mail.search.FromStringTerm;
-import javax.mail.search.HeaderTerm;
-import javax.mail.search.IntegerComparisonTerm;
-import javax.mail.search.MessageIDTerm;
-import javax.mail.search.MessageNumberTerm;
-import javax.mail.search.NotTerm;
-import javax.mail.search.OrTerm;
-import javax.mail.search.ReceivedDateTerm;
-import javax.mail.search.RecipientStringTerm;
-import javax.mail.search.SearchTerm;
-import javax.mail.search.SentDateTerm;
-import javax.mail.search.SizeTerm;
-import javax.mail.search.SubjectTerm;
+import jakarta.mail.Flags;
+import jakarta.mail.Folder;
+import jakarta.mail.Message;
+import jakarta.mail.MessagingException;
+import jakarta.mail.Multipart;
+import jakarta.mail.Session;
+import jakarta.mail.Store;
+import jakarta.mail.URLName;
+import jakarta.mail.Flags.Flag;
+import jakarta.mail.event.MessageCountEvent;
+import jakarta.mail.event.MessageCountListener;
+import jakarta.mail.search.AndTerm;
+import jakarta.mail.search.BodyTerm;
+import jakarta.mail.search.ComparisonTerm;
+import jakarta.mail.search.FlagTerm;
+import jakarta.mail.search.FromStringTerm;
+import jakarta.mail.search.HeaderTerm;
+import jakarta.mail.search.IntegerComparisonTerm;
+import jakarta.mail.search.MessageIDTerm;
+import jakarta.mail.search.MessageNumberTerm;
+import jakarta.mail.search.NotTerm;
+import jakarta.mail.search.OrTerm;
+import jakarta.mail.search.ReceivedDateTerm;
+import jakarta.mail.search.RecipientStringTerm;
+import jakarta.mail.search.SearchTerm;
+import jakarta.mail.search.SentDateTerm;
+import jakarta.mail.search.SizeTerm;
+import jakarta.mail.search.SubjectTerm;
 
 import com.ibm.di.config.interfaces.ConnectorConfig;
 import com.ibm.di.entry.Attribute;
@@ -55,7 +55,6 @@ import com.ibm.di.server.SearchCriteria.rscSearch;
 import com.ibm.icu.text.DateFormat;
 import com.ibm.icu.text.SimpleDateFormat;
 import com.ibm.icu.util.StringTokenizer;
-import com.sun.mail.pop3.POP3Message;
 
 /**
  * Simple access to POP/IMAP based mailboxes.
@@ -1017,7 +1016,7 @@ public class MailboxConnector extends Connector implements ConnectorInterface, M
 	 *            the flag value.
 	 */
 	private void addFlagToMessage(Message msg, String flagName, boolean value) {
-		boolean isPOP3 = (msg instanceof POP3Message);
+		boolean isPOP3 = isPOP3Message(msg);
 		try {
 			try {
 				Flag sysFlag = SystemFlags.getSystemFlag(flagName).getValue();
@@ -1035,6 +1034,24 @@ public class MailboxConnector extends Connector implements ConnectorInterface, M
 			logmsg(sResHash.getString("CONNECTOR.MAILBOX.CANNOT.SET.FLAG", new Object[] { flagName, e.toString() }));
 		}
 	}
+
+	/**
+	 * Returns true if the given message belongs to a POP3 store.
+	 * Uses the folder's URLName protocol rather than a provider-specific
+	 * class (POP3Message was removed when migrating to jakarta.mail-api).
+	 */
+	private boolean isPOP3Message(Message msg) {
+		try {
+			if (msg.getFolder() != null && msg.getFolder().getURLName() != null) {
+				String protocol = msg.getFolder().getURLName().getProtocol();
+				return protocol != null && protocol.toLowerCase(Locale.ROOT).startsWith("pop3");
+			}
+		} catch (MessagingException e) {
+			// ignore — treat as non-POP3
+		}
+		return false;
+	}
+
 
 	/**
 	 * Returns the flag attributes from the entry.

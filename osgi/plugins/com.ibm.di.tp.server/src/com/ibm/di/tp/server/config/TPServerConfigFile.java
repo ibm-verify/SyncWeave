@@ -8,10 +8,10 @@ package com.ibm.di.tp.server.config;
 import java.io.File;
 import java.util.Vector;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
-import javax.xml.bind.Unmarshaller;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.Unmarshaller;
 
 import com.ibm.di.api.security.CryptoUtils;
 import com.ibm.di.function.UserFunctions;

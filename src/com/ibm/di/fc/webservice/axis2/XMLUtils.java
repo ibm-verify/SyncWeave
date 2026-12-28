@@ -66,7 +66,7 @@ public class XMLUtils {
             omElement.serialize(baos);
             
             // Parse String to DOM
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilderFactory factory = com.ibm.di.util.XMLSecurity.harden(DocumentBuilderFactory.newInstance());
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document document = builder.parse(new ByteArrayInputStream(baos.toByteArray()));
@@ -99,7 +99,7 @@ public class XMLUtils {
             String xml = writer.toString();
             
             // Parse String to AXIOM
-            XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
+            XMLInputFactory xmlInputFactory = com.ibm.di.util.XMLSecurity.harden(XMLInputFactory.newInstance());
             XMLStreamReader xmlStreamReader = xmlInputFactory.createXMLStreamReader(new StringReader(xml));
             
             return OMXMLBuilderFactory.createStAXOMBuilder(xmlStreamReader).getDocumentElement();
@@ -122,7 +122,7 @@ public class XMLUtils {
         }
         
         try {
-            XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
+            XMLInputFactory xmlInputFactory = com.ibm.di.util.XMLSecurity.harden(XMLInputFactory.newInstance());
             XMLStreamReader xmlStreamReader = xmlInputFactory.createXMLStreamReader(new StringReader(xml));
             
             return OMXMLBuilderFactory.createStAXOMBuilder(xmlStreamReader).getDocumentElement();
@@ -167,7 +167,7 @@ public class XMLUtils {
         }
         
         try {
-            XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
+            XMLInputFactory xmlInputFactory = com.ibm.di.util.XMLSecurity.harden(XMLInputFactory.newInstance());
             XMLStreamReader xmlStreamReader = xmlInputFactory.createXMLStreamReader(inputStream);
             
             return OMXMLBuilderFactory.createStAXOMBuilder(xmlStreamReader).getDocumentElement();
@@ -221,10 +221,10 @@ public class XMLUtils {
      */
     public static boolean validateXML(Source xml, Source schemaSource) {
         try {
-            SchemaFactory schemaFactory = SchemaFactory.newInstance("http://www.w3.org/2001/XMLSchema");
+            SchemaFactory schemaFactory = com.ibm.di.util.XMLSecurity.harden(SchemaFactory.newInstance("http://www.w3.org/2001/XMLSchema"));
             Schema schema = schemaFactory.newSchema(schemaSource);
             
-            Validator validator = schema.newValidator();
+            Validator validator = com.ibm.di.util.XMLSecurity.harden(schema.newValidator());
             validator.validate(xml);
             return true;
         } catch (Exception e) {
@@ -265,7 +265,7 @@ public class XMLUtils {
         }
         
         try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilderFactory factory = com.ibm.di.util.XMLSecurity.harden(DocumentBuilderFactory.newInstance());
             factory.setNamespaceAware(true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             

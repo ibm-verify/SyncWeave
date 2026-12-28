@@ -5,15 +5,15 @@
  */
 package com.ibm.tdi.rest;
 
+import javax.servlet.Servlet;
 import javax.servlet.ServletException;
 
 import org.osgi.service.component.ComponentContext;
+import org.osgi.service.http.HttpContext;
 import org.osgi.service.http.HttpService;
 import org.osgi.service.http.NamespaceException;
 
 import com.ibm.di.api.connection.IServerAPIConnectionService;
-import com.ibm.di.web.common.internal.auth.LdapAuthHttpContext;
-import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
 import com.ibm.di.web.common.internal.auth.WebSecuritySettings;
 import com.ibm.di.web.common.internal.jaxrs.JaxRsInitializableServlet;
 
@@ -25,9 +25,7 @@ public class Activator {
 	@SuppressWarnings("unused")
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-	// public static final L10N L10N = new L10N(FrameworkUtil.getBundle(AppActivator.class));
-
-	private LocalApiAuthHttpContext localAuthCtx;
+	private RestAuthHttpContext localAuthCtx;
 
 	private HttpService httpSrvc;
 
@@ -44,7 +42,7 @@ public class Activator {
 			JaxRsInitializableServlet tdiservlet = new JaxRsInitializableServlet(new CommonRestApplication());
 			// Set the API service before registering - servlet will use it after init
 			tdiservlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
-			httpSrvc.registerServlet(url, tdiservlet, null, getHttpContext());
+			httpSrvc.registerServlet(url, (Servlet) tdiservlet, null, (HttpContext) getHttpContext());
 			startDialHomeServer();
 		}
 	}
@@ -69,7 +67,9 @@ public class Activator {
 	@SuppressWarnings("unused")
 	private synchronized void bind(IServerAPIConnectionService srvc) {
 		apiSrvc = srvc;
-		getHttpContext().setServerAPIConnectionService(srvc);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(srvc);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -79,7 +79,9 @@ public class Activator {
 
 	@SuppressWarnings("unused")
 	private synchronized void unbind(IServerAPIConnectionService srvc) {
-		getHttpContext().setServerAPIConnectionService(null);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(null);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -93,9 +95,11 @@ public class Activator {
 		// No-op
 	}
 
-	private LocalApiAuthHttpContext getHttpContext() {
+	private RestAuthHttpContext getHttpContext() {
 		if (localAuthCtx == null) {
-			localAuthCtx = new LdapAuthHttpContext(httpSrvc.createDefaultHttpContext(), WebSecuritySettings.getSharedProperties());
+			localAuthCtx = new RestAuthHttpContext(
+					httpSrvc.createDefaultHttpContext(),
+					WebSecuritySettings.getSharedProperties());
 		}
 		return localAuthCtx;
 	}

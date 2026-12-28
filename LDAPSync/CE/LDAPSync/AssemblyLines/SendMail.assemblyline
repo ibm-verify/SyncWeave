@@ -23,7 +23,7 @@
 	opEntry["smtp.smtpServerPort"] = 465;
 	opEntry["smtp.ssl.enabled"] = "true";
 	opEntry["smtp.username"] = "eddiehartman@gmail.com";
-	opEntry["smtp.password"] = "stianha1a";
+	opEntry["smtp.password"] = java.lang.System.getenv("SMTP_DEBUG_PASSWORD"); // never hardcode credentials
 	opEntry["smtp.from"] = "testmail@fds.ibm.com";
 	
 	opEntry["smtp.mail"] = "eddiehartman@gmail.com";

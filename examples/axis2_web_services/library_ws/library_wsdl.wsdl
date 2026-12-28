@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WSDL 1.1 equivalent of library_wsdl2.wsdl.
+  Required because Axis2 2.0.x removed WSDL 2.0 support (woden-core dropped).
+  Preserves both services:
+    LibraryService       - SOAP 1.1 binding, port 9998
+    SecondLibraryService - SOAP 1.2 binding, port 9988
+-->
+<definitions name="Library"
+		targetNamespace="http://www.example.com/library/"
+		xmlns="http://schemas.xmlsoap.org/wsdl/"
+		xmlns:tns="http://www.example.com/library/"
+		xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+		xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+		xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/">
+
+	<types>
+		<xsd:schema targetNamespace="http://www.example.com/library/">
+			<xsd:element name="book">
+				<xsd:complexType>
+					<xsd:all>
+						<xsd:element name="title" type="xsd:string"/>
+						<xsd:element name="author" type="xsd:string"/>
+					</xsd:all>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="isAvailable" type="xsd:boolean"/>
+			<xsd:element name="headerMessage" type="xsd:string"/>
+		</xsd:schema>
+	</types>
+
+	<message name="GetBookAvailabilityRequest">
+		<part name="parameters" element="tns:book"/>
+	</message>
+	<message name="GetBookAvailabilityResponse">
+		<part name="parameters" element="tns:isAvailable"/>
+	</message>
+	<message name="SoapHeaderMessage">
+		<part name="header" element="tns:headerMessage"/>
+	</message>
+
+	<portType name="LibraryInterface">
+		<operation name="GetBookAvailability">
+			<input message="tns:GetBookAvailabilityRequest"/>
+			<output message="tns:GetBookAvailabilityResponse"/>
+		</operation>
+	</portType>
+
+	<binding name="LibrarySoap11Binding" type="tns:LibraryInterface">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<operation name="GetBookAvailability">
+			<soap:operation soapAction="tns:GetBookAvailability"/>
+			<input>
+				<soap:header message="tns:SoapHeaderMessage" part="header" use="literal"/>
+				<soap:body use="literal"/>
+			</input>
+			<output>
+				<soap:header message="tns:SoapHeaderMessage" part="header" use="literal"/>
+				<soap:body use="literal"/>
+			</output>
+		</operation>
+	</binding>
+
+	<binding name="LibrarySoap12Binding" type="tns:LibraryInterface">
+		<soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<operation name="GetBookAvailability">
+			<soap12:operation soapAction="tns:GetBookAvailability"/>
+			<input>
+				<soap12:header message="tns:SoapHeaderMessage" part="header" use="literal"/>
+				<soap12:body use="literal"/>
+			</input>
+			<output>
+				<soap12:header message="tns:SoapHeaderMessage" part="header" use="literal"/>
+				<soap12:body use="literal"/>
+			</output>
+		</operation>
+	</binding>
+
+	<service name="LibraryService">
+		<documentation>My library service</documentation>
+		<port name="LibraryEndPoint" binding="tns:LibrarySoap11Binding">
+			<soap:address location="http://localhost:9998"/>
+		</port>
+	</service>
+
+	<service name="SecondLibraryService">
+		<documentation>Backup library service</documentation>
+		<port name="SecondLibraryEndPoint" binding="tns:LibrarySoap12Binding">
+			<soap12:address location="http://localhost:9988"/>
+		</port>
+	</service>
+
+</definitions>

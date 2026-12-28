@@ -25,7 +25,7 @@
                         <UserComment/>
                         <InheritFrom>[parent]</InheritFrom>
                         <parameter name="debug">false</parameter>
-                        <parameter name="filePath">examples\axis2_web_services\library_ws\booklist.csv</parameter>
+                        <parameter name="filePath">examples/axis2_web_services/library_ws/booklist.csv</parameter>
                         <parameter name="userComment"/>
                     </Configuration>
                     <Parser>
@@ -177,7 +177,7 @@ task.logmsg("<<<<<<<<<< Request = " + work.book.toString());]]></parameter>
                         <parameter name="service">LibraryService</parameter>
                         <parameter name="userComment"/>
                         <parameter name="username">user</parameter>
-                        <parameter name="wsdlUrl">http://localhost:9998/library_wsdl2.wsdl </parameter>
+                        <parameter name="wsdlUrl">http://localhost:9998/library_wsdl.wsdl</parameter>
                     </Configuration>
                     <SandboxConfig/>
                     <AttributeMap name="Input">
@@ -295,8 +295,8 @@ task.logmsg("opaopaopaopaoap");]]></Script>
                         <parameter name="tcpPort">9998</parameter>
                         <parameter name="useSSL">false</parameter>
                         <parameter name="userComment"/>
-                        <parameter name="wsdlUrl">examples\axis2_web_services\library_ws\library_wsdl2.wsdl</parameter>
-                        <parameter name="wsdlVersion">2.0</parameter>
+                        <parameter name="wsdlUrl">examples/axis2_web_services/library_ws/library_wsdl.wsdl</parameter>
+                        <parameter name="wsdlVersion">1.1</parameter>
                     </Configuration>
                     <Parser>
                         <InheritFrom>[parent]</InheritFrom>
@@ -557,8 +557,20 @@ work.addAttributeValue("bookMap", map);]]></parameter>
                     <Script name="PrintRequest">
                         <parameter name="includeFiles"/>
                         <parameter name="script"><![CDATA[//prints the request received from the client
-
-task.logmsg(">>>>>>>>>> Request = " + work.book.toString());]]></parameter>
+// The book payload may be exposed either as flat dot-notation attributes
+// ("book.title" / "book.author") or as a DOM element ("book"); handle both.
+var title  = work.getString("book.title");
+var author = work.getString("book.author");
+if (title == null || author == null) {
+    var bookEl = work.book;
+    var titleNodes = bookEl.getElementsByTagNameNS("*", "title");
+    var authorNodes = bookEl.getElementsByTagNameNS("*", "author");
+    var t = (titleNodes.getLength() > 0) ? titleNodes.item(0).getTextContent() : null;
+    var a = (authorNodes.getLength() > 0) ? authorNodes.item(0).getTextContent() : null;
+    title  = (t == null) ? "" : ("" + t).trim();
+    author = (a == null) ? "" : ("" + a).trim();
+}
+task.logmsg(">>>>>>>>>> Request = title=" + title + ", author=" + author);]]></parameter>
                     </Script>
                     <Script name="AssembleResponse">
                         <parameter name="includeFiles"/>
@@ -577,8 +589,17 @@ if (user != null && pass != null && (!user.equals("user") || !pass.equals("pass"
  //work.setAttribute("$authResult", "true");
  work.$faultCode = null;
  work.$faultReason = null;
- var title = work.book.getFirstChild().getNodeValue().trim();
- var author = work.book.getLastChild().getNodeValue().trim();
+ var title  = work.getString("book.title");
+ var author = work.getString("book.author");
+ if (title == null || author == null) {
+  var bookEl = work.book;
+  var titleNodes = bookEl.getElementsByTagNameNS("*", "title");
+  var authorNodes = bookEl.getElementsByTagNameNS("*", "author");
+  var t = (titleNodes.getLength() > 0) ? titleNodes.item(0).getTextContent() : null;
+  var a = (authorNodes.getLength() > 0) ? authorNodes.item(0).getTextContent() : null;
+  title  = (t == null) ? "" : ("" + t).trim();
+  author = (a == null) ? "" : ("" + a).trim();
+ }
  var booleanResult = false;
  var map = work.getAttribute("bookMap").getValue(0);
  var containedValue = map.get(title);

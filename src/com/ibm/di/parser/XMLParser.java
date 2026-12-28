@@ -190,7 +190,7 @@ public class XMLParser extends ParserImpl implements ErrorHandler {
 			}
 		}
 
-		db = dbf.newDocumentBuilder();
+		db = com.ibm.di.util.XMLSecurity.harden(dbf).newDocumentBuilder();
 		db.setErrorHandler(this);
 
 		check = getParam("omitxmldeclaration");

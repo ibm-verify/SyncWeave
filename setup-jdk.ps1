@@ -55,22 +55,22 @@ Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
 # --- The Semeru release (keep in step with setup-jdk.sh) ----------------------
-$SemeruTag = 'jdk-21.0.12.0'
+$SemeruTag = 'jdk-21.0.13.10'
 $BaseUrl   = "https://github.com/ibmruntimes/semeru21-binaries/releases/download/$SemeruTag"
 
 # SHA-256 from each file's published .sha256.txt.
-$Jdk = @{ File = 'ibm-semeru-open-jdk_x64_windows_21.0.12.0.zip'
-          Sha256 = 'afed08d6f602f0f69e73efa867c139ad4e784a7b71e803526164313343ef90ee' }
+$Jdk = @{ File = 'ibm-semeru-open-jdk_x64_windows_21.0.13.10.zip'
+          Sha256 = '62ffb46c730ac3b3b64d8ee5c9e87dc2aaafc63d26dae19cf8470d0a80b00e97' }
 $Jres = @(
-    @{ File = 'ibm-semeru-open-jre_x64_linux_21.0.12.0.tar.gz';   Sha256 = '85361dd1f946399a0eb955cb40838fd8c8aef34dad56edf8c84d8cfd6d37dba0' },
-    @{ File = 'ibm-semeru-open-jre_x64_windows_21.0.12.0.zip';    Sha256 = '0c29c37d786fddb355db592a9c7cb6e665888e05c13edd320d5e49a6ed6d91cf' },
-    @{ File = 'ibm-semeru-open-jre_s390x_linux_21.0.12.0.tar.gz'; Sha256 = '8d34b6663b623be0ea4b477da55703912034aea78ae42045a08ba577715cf8ee' },
-    @{ File = 'ibm-semeru-open-jre_ppc64_aix_21.0.12.0.tar.gz';   Sha256 = '457181f7bc414275969f750a29bdd54009de1fcdf8816030d433a9389d0e27d2' },
-    @{ File = 'ibm-semeru-open-jre_aarch64_mac_21.0.12.0.tar.gz'; Sha256 = 'ee0345262bab208f8b7d8a224746f0d6d665d315d69fd1b63906500ecfeecf93' },
-    @{ File = 'ibm-semeru-open-jre_x64_mac_21.0.12.0.tar.gz';     Sha256 = '4f25e8e1bf1901ce14e633f10d9ad04cd800793b74366305f0b02eeb9aa0b322' }
+    @{ File = 'ibm-semeru-open-jre_x64_linux_21.0.13.10.tar.gz';   Sha256 = '955d3764cc4803a4aabaa0ddc98675fe107567d293c20b8a6060375768cc8983' },
+    @{ File = 'ibm-semeru-open-jre_x64_windows_21.0.13.10.zip';    Sha256 = '69016a83aec5183a19f04a2348ae75a9dc528eeed6946580221144248f8c4b3b' },
+    @{ File = 'ibm-semeru-open-jre_s390x_linux_21.0.13.10.tar.gz'; Sha256 = '0734c45dc99427d4caa06ca6ebbd64e74a521f7b68017f978cd2f390d1e62b7f' },
+    @{ File = 'ibm-semeru-open-jre_ppc64_aix_21.0.13.10.tar.gz';   Sha256 = '595f4e9e7b4270b114344dafab3200821ebd5d74767bcf6056faf2ccbbabfe59' },
+    @{ File = 'ibm-semeru-open-jre_aarch64_mac_21.0.13.10.tar.gz'; Sha256 = 'c78a0cf14d071749776d28aedbfbabf101d4cac9a30af8145068213bd1c2921d' },
+    @{ File = 'ibm-semeru-open-jre_x64_mac_21.0.13.10.tar.gz';     Sha256 = 'aa76fe17c9b3c3afd3385bb4b7a1bdca8808991c4dc8c567a82657b3d500547e' }
 )
-# The JDK zip unpacks to one jdk-21.0.12* folder.
-$JdkFolderPattern = 'jdk-21.0.12*'
+# The JDK zip unpacks to one jdk-21.0.13* folder.
+$JdkFolderPattern = 'jdk-21.0.13*'
 
 # --- Helpers ----------------------------------------------------------------
 function Test-Sha256([string]$path, [string]$expected) {

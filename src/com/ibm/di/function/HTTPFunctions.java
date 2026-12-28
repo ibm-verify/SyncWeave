@@ -15,7 +15,7 @@ import java.net.*;
 import java.util.Hashtable;
 import java.util.Locale;
 
-import javax.mail.internet.*;
+import jakarta.mail.internet.*;
 
 import com.ibm.di.server.ResourceHash;
 import com.ibm.di.util.*;

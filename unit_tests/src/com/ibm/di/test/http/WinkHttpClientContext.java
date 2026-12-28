@@ -3,16 +3,19 @@ package com.ibm.di.test.http;
 import java.io.IOException;
 import java.net.URI;
 
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.ws.rs.core.Application;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.ws.rs.core.Application;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import org.apache.felix.http.javaxwrappers.HttpServletRequestWrapper;
+import org.apache.felix.http.javaxwrappers.HttpServletResponseWrapper;
+import org.apache.felix.http.javaxwrappers.ServletConfigWrapper;
 import org.junit.Before;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockServletConfig;
+
+import javax.servlet.http.HttpServlet;
 
 import com.ibm.di.web.common.internal.jaxrs.JaxRsInitializableServlet;
 
@@ -41,18 +44,22 @@ public class WinkHttpClientContext extends HttpClientContext {
 
 	private Class<? extends Application> app;
 
-	private Class<? extends ResourceConfig> dep;
+	private Class<? extends Application> dep;
 
 	public WinkHttpClientContext() {
 	}
 
-	public WinkHttpClientContext(Class<? extends Application> app, Class<? extends ResourceConfig> dep) {
+	public WinkHttpClientContext(Class<? extends Application> app, Class<? extends Application> dep) {
 		this.app = app;
 		this.dep = dep;
 	}
 
 	public HttpServlet getServlet() {
-		return new JaxRsInitializableServlet(getApplicationClass());
+		try {
+			return new JaxRsInitializableServlet(getApplicationClass().getDeclaredConstructor().newInstance());
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Cannot instantiate " + getApplicationClass(), e);
+		}
 	}
 
 	@Before
@@ -82,7 +89,12 @@ public class WinkHttpClientContext extends HttpClientContext {
 		MockHttpServletResponse response = new MockHttpServletResponse();
 
 		preInvokeHook();
-		servlet.service(request, response);
+		// Spring 7 mocks are jakarta.servlet; the OSGi-facing servlet is javax.servlet.
+		try {
+			servlet.service(new HttpServletRequestWrapper(request), new HttpServletResponseWrapper(response));
+		} catch (javax.servlet.ServletException e) {
+			throw new ServletException(e.getMessage(), e.getCause() != null ? e.getCause() : e);
+		}
 		postInvokeHook();
 
 		return response;
@@ -108,7 +120,7 @@ public class WinkHttpClientContext extends HttpClientContext {
 	 * 
 	 * @see com.ibm.di.tp.WinkTestBase#getApplicationClassName()
 	 */
-	protected Class<? extends ResourceConfig> getDeploymentConfigurationClass() {
+	protected Class<? extends Application> getDeploymentConfigurationClass() {
 		return dep;
 	}
 
@@ -119,10 +131,14 @@ public class WinkHttpClientContext extends HttpClientContext {
 	protected void initContext() throws ServletException {
 		preInitHook();
 		// if (getApplicationClass() != null) {
-		// servletConfig.addInitParameter("javax.ws.rs.Application",
+		// servletConfig.addInitParameter("jakarta.ws.rs.Application",
 		// getApplicationClass().getCanonicalName());
 		// }
-		servlet.init(servletConfig);
+		try {
+			servlet.init(new ServletConfigWrapper(servletConfig));
+		} catch (javax.servlet.ServletException e) {
+			throw new ServletException(e.getMessage(), e.getCause() != null ? e.getCause() : e);
+		}
 		postInitHook();
 	}
 

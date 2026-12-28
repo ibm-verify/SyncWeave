@@ -1,6 +1,6 @@
 LEEFHeader_EventID=system.getTDIProperty("SCIM", "audit.eventID")
 LEEFHeader_Product="SDI"
-LEEFHeader_ProductVersion="1.0.0"
+LEEFHeader_ProductVersion="1.1.0"
 LEEFHeader_Vendor="IBM"
 SyslogHeader_IPAddress{!}=
 SyslogHeader_Timestamp{!}=

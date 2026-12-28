@@ -5,7 +5,9 @@
  */
 package com.ibm.di.ui.easyetl.internal;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.ibm.di.ui.easyetl.internal.handler.ds.DeltaStoreHandler;
 import com.ibm.di.ui.easyetl.internal.handler.etl.ConfigHandler;
@@ -25,27 +27,29 @@ import com.ibm.di.ui.easyetl.internal.templates.TemplatesHandler;
  * 
  * @since 7.2
  */
-public class EasyEtlApplication extends ResourceConfig {
+public class EasyEtlApplication extends jakarta.ws.rs.core.Application {
 	/**
 	 * Copyright.
 	 */
 	@SuppressWarnings("unused")
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-	public EasyEtlApplication() {
-		// Lifecycle / bootstrap
-		register(AppInitializer.class);
+	@Override
+	public Set<Class<?>> getClasses() {
+		return new HashSet<>(Arrays.asList(AppInitializer.class));
+	}
 
-		// Providers
-		register(CustomMedia2JaxbJSONProvider.class);
-
-		// Resources (singletons)
-		register(new ConfigHandler());
-		register(new TemplatesHandler());
-		register(new DeltaStoreHandler());
-		register(new TombstoneHandler());
-		register(new LogfilesHandler());
-		register(new ServerHandler());
-		register(new NLSHandler());
+	@Override
+	public Set<Object> getSingletons() {
+		Set<Object> singletons = new HashSet<>();
+		singletons.add(new CustomMedia2JaxbJSONProvider());
+		singletons.add(new ConfigHandler());
+		singletons.add(new TemplatesHandler());
+		singletons.add(new DeltaStoreHandler());
+		singletons.add(new TombstoneHandler());
+		singletons.add(new LogfilesHandler());
+		singletons.add(new ServerHandler());
+		singletons.add(new NLSHandler());
+		return singletons;
 	}
 }

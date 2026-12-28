@@ -7,10 +7,11 @@ package com.ibm.di.ui.easyetl.internal;
 
 import java.io.IOException;
 
+import javax.servlet.Servlet;
+import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.ServletException;
 
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.http.HttpContext;
@@ -19,10 +20,8 @@ import org.osgi.service.http.NamespaceException;
 
 import com.ibm.di.api.connection.IServerAPIConnectionService;
 import com.ibm.di.ui.curi.ConnectorUtils;
-import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
 import com.ibm.di.web.common.internal.auth.WebSecuritySettings;
 import com.ibm.di.web.common.internal.jaxrs.JaxRsInitializableServlet;
-import com.ibm.di.web.common.internal.jaxrs.JaxRsServlet;
 
 public class AppActivator {
 
@@ -34,7 +33,7 @@ public class AppActivator {
 
 	// public static final L10N L10N = new L10N(FrameworkUtil.getBundle(AppActivator.class));
 
-	private LocalApiAuthHttpContext localAuthCtx;
+	private AuthHttpContext localAuthCtx;
 
 	private HttpService httpSrvc;
 
@@ -45,8 +44,8 @@ public class AppActivator {
 	@SuppressWarnings("unused")
 	private synchronized void activate(ComponentContext cc) throws ServletException, NamespaceException {
 
-		HttpContext ctx = getHttpContext();
-		boolean enabled = Boolean.valueOf(System.getProperty("dashboard.on", "false"));
+		HttpContext ctx = (HttpContext) getHttpContext();
+		boolean enabled = Boolean.valueOf(System.getProperty("dashboard.on", "true"));
 		if(enabled) {
 			// create this servlet because it will automatically send an
 			// initialization request, otherwise use the RestServlet instead.
@@ -56,15 +55,15 @@ public class AppActivator {
 			servlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
 
 			httpSrvc.registerResources("/dashboard/static", "/static", ctx);
-			httpSrvc.registerServlet("/dashboard", servlet, null, ctx);
+			httpSrvc.registerServlet("/dashboard", (Servlet) servlet, null, ctx);
 
 			JaxRsInitializableServlet curiservlet = new JaxRsInitializableServlet(new CuriApplication());
 			ConnectorUtils.logdebug("Using '" + curiUrlPrefix + "' for CURI service (com.ibm.tdi.curi.url.prefix)");
-			
+
 			// Set attribute before registration to avoid ServletConfig timing issue
 			curiservlet.setAttribute(IServerAPIConnectionService.class.getCanonicalName(), apiSrvc);
-			
-			httpSrvc.registerServlet(curiUrlPrefix, curiservlet, null, null);
+
+			httpSrvc.registerServlet(curiUrlPrefix, (Servlet) curiservlet, null, null);
 			
 			/*
             ISDIDEV-552
@@ -102,7 +101,7 @@ public class AppActivator {
                     }
                 };
 
-                httpSrvc.registerServlet("/", fallbackServlet, null, null);
+                httpSrvc.registerServlet("/", (Servlet) fallbackServlet, null, null);
 
             } catch (NamespaceException e) {
                 System.out.println("[Jetty] [ServerActivator] [easyetl] Could not register fallback 404 servlet at '/': " + e.getMessage());
@@ -118,7 +117,9 @@ public class AppActivator {
 	@SuppressWarnings("unused")
 	private synchronized void bind(IServerAPIConnectionService srvc) {
 		apiSrvc = srvc;
-		getHttpContext().setServerAPIConnectionService(srvc);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(srvc);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -128,7 +129,9 @@ public class AppActivator {
 
 	@SuppressWarnings("unused")
 	private synchronized void unbind(IServerAPIConnectionService srvc) {
-		getHttpContext().setServerAPIConnectionService(null);
+		if (localAuthCtx != null) {
+			localAuthCtx.setApiService(null);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -142,7 +145,7 @@ public class AppActivator {
 		// No-op
 	}
 
-	private LocalApiAuthHttpContext getHttpContext() {
+	private AuthHttpContext getHttpContext() {
 		if (localAuthCtx == null) {
 			localAuthCtx = new AuthHttpContext(httpSrvc.createDefaultHttpContext(), WebSecuritySettings.getSharedProperties());
 		}

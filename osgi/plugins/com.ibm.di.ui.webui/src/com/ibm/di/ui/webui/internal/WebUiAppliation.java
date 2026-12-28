@@ -5,7 +5,10 @@
  */
 package com.ibm.di.ui.webui.internal;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.ws.rs.core.Application;
 
 import com.ibm.di.ui.webui.internal.handler.ds.DeltaStoreHandler;
 import com.ibm.di.ui.webui.internal.handler.etl.ConfigHandler;
@@ -28,30 +31,37 @@ import com.ibm.di.ui.webui.internal.templates.TemplatesHandler;
  * 
  * @since 7.2
  */
-public class WebUiAppliation extends ResourceConfig {
+public class WebUiAppliation extends Application {
 	/**
 	 * Copyright.
 	 */
 	@SuppressWarnings("unused")
 	private static final String COPYRIGHT = com.ibm.di.CopyRight.OBJECT_CODE;
 
-	public WebUiAppliation() {
+	@Override
+	public Set<Class<?>> getClasses() {
+		Set<Class<?>> classes = new HashSet<>();
 		// Lifecycle / bootstrap
-		register(AppInitializer.class);
-
+		classes.add(AppInitializer.class);
 		// Providers
-		register(CustomMedia2JaxbJSONProvider.class);
+		classes.add(CustomMedia2JaxbJSONProvider.class);
+		return classes;
+	}
 
+	@Override
+	public Set<Object> getSingletons() {
+		Set<Object> singletons = new HashSet<>();
 		// Resources (singletons)
-		register(new ConfigHandler());
-		register(new TemplatesHandler());
-		register(new DeltaStoreHandler());
-		register(new TombstoneHandler());
-		register(new LogfilesHandler());
-		register(new ServerHandler());
-		register(new NLSHandler());
-		register(new FileHandler());
-		register(new LDAPSync());
-		register(new ScriptHandler());
+		singletons.add(new ConfigHandler());
+		singletons.add(new TemplatesHandler());
+		singletons.add(new DeltaStoreHandler());
+		singletons.add(new TombstoneHandler());
+		singletons.add(new LogfilesHandler());
+		singletons.add(new ServerHandler());
+		singletons.add(new NLSHandler());
+		singletons.add(new FileHandler());
+		singletons.add(new LDAPSync());
+		singletons.add(new ScriptHandler());
+		return singletons;
 	}
 }

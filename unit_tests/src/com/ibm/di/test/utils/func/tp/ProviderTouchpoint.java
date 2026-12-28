@@ -4,7 +4,7 @@ import java.io.StringReader;
 import java.net.URL;
 import java.util.Properties;
 
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -64,7 +64,7 @@ public class ProviderTouchpoint extends Touchpoint {
 	 */
 	private URL findRequestInUri() throws Exception {
 		String res = app.getResourceUrlFromEntry(getInstanceEntry(), Constants.REL_STATUS);
-		MockHttpServletResponse resp = ctx.invoke(ctx.constructMockRequest(javax.ws.rs.HttpMethod.GET, res, MediaType.WILDCARD));
+		MockHttpServletResponse resp = ctx.invoke(ctx.constructMockRequest(jakarta.ws.rs.HttpMethod.GET, res, MediaType.WILDCARD));
 		TpAppHelper.checkSuccess(resp);
 
 		AtomEntry statusEntry = AtomUtils.deserializeEntry(resp.getContentAsString());

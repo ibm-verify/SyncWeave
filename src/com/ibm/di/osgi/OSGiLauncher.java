@@ -252,6 +252,14 @@ public class OSGiLauncher {
 				System.setProperty(OSGI_INSTALL_AREA, platformDirectory.toURL().toExternalForm());
 			}
 
+			// make sure "osgi.syspath" points to <install_dir>/plugins so that
+			// Equinox can resolve simple bundle references (e.g. javax.servlet)
+			// when the solution directory differs from the install directory.
+			if (System.getProperty("osgi.syspath") == null) {
+				File pluginsPath = new File(platformDirectory, "plugins");
+				System.setProperty("osgi.syspath", pluginsPath.getAbsolutePath());
+			}
+
 			// make sure the "osgi.configuration.area" is set
 			if (System.getProperty(OSGI_CONFIGURATION_AREA) == null) {
 				// the default place is "<sol_dir>/osgi/configuration"
@@ -321,7 +329,7 @@ public class OSGiLauncher {
 			String keyStorePass = transferProperty(Constants.PROP_SERVER_KEYSTORE_PASSWORD,
 					"org.eclipse.equinox.http.jetty.ssl.password", "");
 			transferProperty(Constants.PROP_SERVER_KEY_PASSWORD, "org.eclipse.equinox.http.jetty.ssl.keypassword", keyStorePass);
-			transferProperty(Constants.PROP_API_CLIENT_KEYSTORE_TYPE, "org.eclipse.equinox.http.jetty.ssl.keystoretype", "jks");
+			transferProperty(Constants.PROP_API_CLIENT_KEYSTORE_TYPE, "org.eclipse.equinox.http.jetty.ssl.keystoretype", java.security.KeyStore.getDefaultType());
 			//transferProperty("api.remote.ssl.client.auth.on", "org.eclipse.equinox.http.jetty.ssl.needclientauth");
 			transferProperty("web.server.ssl.client.auth.on", "org.eclipse.equinox.http.jetty.ssl.needclientauth");
 		}

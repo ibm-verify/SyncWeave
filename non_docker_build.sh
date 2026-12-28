@@ -1,7 +1,7 @@
 #Source this file to setup the build env variables
 
 export SYNC_HOME=<USER_HOME>/SyncWeave
-export JAVA_HOME=${SYNC_HOME}/adks/ibm/jdk/jdk-21.0.12+8
+export JAVA_HOME=${SYNC_HOME}/adks/ibm/jdk/jdk-21.0.13.10
 export PATH=${JAVA_HOME}/bin:$PATH
 
 export TOOLS_HOME=${SYNC_HOME}/tools

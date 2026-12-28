@@ -18,9 +18,9 @@ import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.ws.rs.HttpMethod;
-import javax.ws.rs.core.MediaType;
-import javax.xml.bind.JAXBException;
+import jakarta.ws.rs.HttpMethod;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.xml.bind.JAXBException;
 
 import com.ibm.di.web.common.atom.app.AppCollection;
 import com.ibm.di.web.common.atom.app.AppService;

@@ -11,12 +11,13 @@ import java.net.URL;
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.util.Dictionary;
+import java.util.Properties;
 
 import javax.naming.ServiceUnavailableException;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import javax.servlet.http.Cookie;
 
 import org.osgi.service.http.HttpContext;
 import org.osgi.service.http.HttpService;
@@ -93,7 +94,7 @@ public class LocalApiAuthHttpContext implements HttpContext {
 	/**
 	 * Default authentication realm.
 	 */
-	public static final String DEFAULT_AUTH_REALM = "Security Verify Directory Integrator";
+	public static final String DEFAULT_AUTH_REALM = "Verify Directory Integrator";
 
 	/**
 	 * Configuration property which specifies the authentication realm. If
@@ -148,19 +149,41 @@ public class LocalApiAuthHttpContext implements HttpContext {
 	 * System Properties.
 	 */
 	public LocalApiAuthHttpContext() {
-		this(null, System.getProperties());
+		this(toDictionary(System.getProperties()));
 	}
 
 	/**
 	 * Creates a default context which configuration will be taken from the
 	 * properties.
-	 * 
+	 *
 	 * @param props
 	 *            - the configuration of this context
-	 * 
+	 *
 	 */
 	public LocalApiAuthHttpContext(Dictionary<Object, Object> props) {
 		this(null, props);
+	}
+
+	/**
+	 * Creates a context using the default HttpContext from the given HttpService
+	 * and the supplied Properties. This constructor accepts {@link java.util.Properties}
+	 * (which extends {@link Dictionary}) so callers do not need to reference
+	 * {@link HttpContext} or {@link HttpService} directly in their own compilation unit.
+	 *
+	 * @param httpService
+	 *            The OSGi HttpService whose createDefaultHttpContext() will be used.
+	 * @param props
+	 *            Configuration properties.
+	 */
+	public LocalApiAuthHttpContext(HttpService httpService, Properties props) {
+		this(httpService != null ? httpService.createDefaultHttpContext() : null,
+		     toDictionary(props));
+	}
+
+	@SuppressWarnings({"unchecked","rawtypes"})
+	private static Dictionary<Object, Object> toDictionary(Properties props) {
+		Dictionary d = props;
+		return (Dictionary<Object, Object>) d;
 	}
 
 	/**
@@ -377,6 +400,17 @@ public class LocalApiAuthHttpContext implements HttpContext {
 	}
 
 	/**
+	 * Object-typed overload so callers do not need to reference
+	 * {@link IServerAPIConnectionService} directly in their compilation unit.
+	 * The argument must be an {@link IServerAPIConnectionService} instance or null.
+	 *
+	 * @param srvc an {@link IServerAPIConnectionService} or null
+	 */
+	public synchronized void setApiService(Object srvc) {
+		apiSrvc = (IServerAPIConnectionService) srvc;
+	}
+
+	/**
 	 * Clear the maxAge property from the session.
 	 *
 	 * @param session 
@@ -396,7 +430,7 @@ public class LocalApiAuthHttpContext implements HttpContext {
 
 	protected void setMaxAge(HttpSession session) {
 		session.setAttribute(maxAgeProperty, 
-				new Long(java.time.Instant.now().getEpochSecond() + maxAge));
+				Long.valueOf(java.time.Instant.now().getEpochSecond() + maxAge));
 	}
 
 	/**
@@ -448,7 +482,7 @@ public class LocalApiAuthHttpContext implements HttpContext {
 		if (session != null) {
 			clearSessionCookie(response);
 
-			session.setAttribute(maxAgeProperty, new Long(0));
+			session.setAttribute(maxAgeProperty, Long.valueOf(0L));
 		}
 	}
 

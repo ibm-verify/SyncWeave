@@ -13,20 +13,20 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 
 import com.ibm.di.web.common.atom.AtomText;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.UriInfo;
-import javax.ws.rs.core.Response.Status;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import jakarta.ws.rs.core.Response.Status;
 
 import com.ibm.di.web.common.atom.AtomEntry;
 import com.ibm.di.web.common.atom.AtomLink;
@@ -108,7 +108,7 @@ public class ConfigurationFile {
 
 	@POST
 	@Path("lock")
-	@Consumes( { AppConstants.OBJ_JSON_ConfigLock, AppConstants.MT_API_CONFIG_XML })
+	@Consumes( { AppConstants.OBJ_JSON_ConfigLock, AppConstants.MT_API_CONFIG_JSON, AppConstants.MT_API_CONFIG_XML })
 	@Produces( { AppConstants.OBJ_JSON_ConfigLock, AppConstants.MT_API_CONFIG_XML })
 	public Response createLock(@Context HttpServletRequest req, ConfigLock lock, @Context UriInfo uri) throws Exception {
 		Session s = EnvUtils.getServerApiSession(req);
@@ -152,7 +152,7 @@ public class ConfigurationFile {
 
 	@PUT
 	@Path("lock")
-	@Consumes( { AppConstants.OBJ_JSON_ConfigLock, AppConstants.MT_API_CONFIG_XML })
+	@Consumes( { AppConstants.OBJ_JSON_ConfigLock, AppConstants.MT_API_CONFIG_JSON, AppConstants.MT_API_CONFIG_XML })
 	@Produces( { AppConstants.OBJ_JSON_ConfigLock, AppConstants.MT_API_CONFIG_XML })
 	public Response updateLock(@Context HttpServletRequest req, ConfigLock lock, @Context UriInfo uri) throws Exception {
 		Session s = EnvUtils.getServerApiSession(req);

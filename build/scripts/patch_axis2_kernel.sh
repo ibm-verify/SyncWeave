@@ -16,6 +16,16 @@ set -e
 
 JAR="$1"
 if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
+    # Try finding axis2-kernel*.jar in the same directory if exact path not found
+    if [ -n "$JAR" ]; then
+        DIR=$(dirname "$JAR")
+        MATCH=$(ls "$DIR"/axis2-kernel*.jar 2>/dev/null | head -1 || true)
+        if [ -n "$MATCH" ] && [ -f "$MATCH" ]; then
+            JAR="$MATCH"
+        fi
+    fi
+fi
+if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
     echo "Usage: $0 <path-to-axis2-kernel.jar>" >&2
     exit 1
 fi

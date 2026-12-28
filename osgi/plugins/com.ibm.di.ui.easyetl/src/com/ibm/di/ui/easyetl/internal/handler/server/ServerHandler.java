@@ -14,19 +14,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import com.ibm.di.api.remote.ConfigInstance;
 import com.ibm.di.api.remote.Session;
@@ -229,7 +229,7 @@ public class ServerHandler {
 		Map<String, String> ctxConf = new HashMap<String, String>();
 		ctxConf.put(LocalApiAuthHttpContext.PROP_AUTH, System.getProperty("dashboard.auth", "true"));
 		ctxConf.put(LocalApiAuthHttpContext.PROP_AUTH_REALM, System.getProperty("dashboard.auth.realm",
-				"Security Verify Directory Integrator Dashboard"));
+				"Verify Directory Integrator Dashboard"));
 		ctxConf.put(LocalApiAuthHttpContext.PROP_ATTACH_SESSION, "true");
 		ctxConf.put(AuthHttpContext.PROP_DASHBOARD_AUTH, System.getProperty(AuthHttpContext.PROP_DASHBOARD_AUTH, "true"));
 		ctxConf.put(AuthHttpContext.PROP_DASHBOARD_AUTH_LOCALHOST, System.getProperty(AuthHttpContext.PROP_DASHBOARD_AUTH_LOCALHOST, AuthHttpContext.authTypeNone));

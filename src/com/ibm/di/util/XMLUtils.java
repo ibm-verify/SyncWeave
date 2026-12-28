@@ -100,7 +100,7 @@ public class XMLUtils {
 		Entry entry = new Entry();
 
 		StringBufferInputStream sir = new StringBufferInputStream(xml);
-		Document doc = DocumentBuilderFactory.newInstance()
+		Document doc = XMLSecurity.harden(DocumentBuilderFactory.newInstance())
 				.newDocumentBuilder().parse(sir);
 		Element root = doc.getDocumentElement();
 

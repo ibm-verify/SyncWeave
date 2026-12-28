@@ -35,9 +35,9 @@ REM echo Home dir = %TDI_HOME_DIR%
 REM echo Java prg = %TDI_JAVA_PROGRAM%
 
 set TDI_UPDATE_PRG=com.ibm.di.UpdateInstaller.UpdateInstaller
-set TDI_UPDATE_CP=%TDI_HOME_DIR%\maintenance\UpdateInstaller.jar;%TDI_HOME_DIR%\jars\3rdparty\IBM\icu4j-51_1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-1.2-api-2.25.4.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-api-2.25.4.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-core-2.25.4.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
+set TDI_UPDATE_CP=%TDI_HOME_DIR%\maintenance\UpdateInstaller.jar;%TDI_HOME_DIR%\jars\3rdparty\IBM\icu4j-51_1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-1.2-api-2.26.1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-api-2.26.1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-core-2.26.1.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
 
-set LOG_4J=-DlogDir="%TDI_HOME_DIR%" -Dlog4j2.configurationFile="%TDI_HOME_DIR%\etc\updateinstaller-log4j.properties"
+set LOG_4J=-DlogDir="%TDI_HOME_DIR%" -Dlog4j.configuration="file:%TDI_HOME_DIR%\etc\updateinstaller-log4j.properties"
 set UPDATE_JRE=0
 set UPDATE_UI=0
 if not "%1" == "-update" goto check_rollback
@@ -68,10 +68,10 @@ REM echo UPDATE_UI=%UPDATE_UI%
 if "%UPDATE_UI%" == "0" goto run_update_installer
 REM use backup of UpdateInstaller jar
 copy /V /Y "%TDI_HOME_DIR%\maintenance\UpdateInstaller.jar" "%TDI_HOME_DIR%\maintenance\UpdateInstaller_tmp.jar" > NUL
-set TDI_UPDATE_CP=%TDI_HOME_DIR%\maintenance\UpdateInstaller_tmp.jar;%TDI_HOME_DIR%\jars\3rdparty\IBM\icu4j-51_1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-1.2-api-2.25.4.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-api-2.25.4.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-core-2.25.4.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
+set TDI_UPDATE_CP=%TDI_HOME_DIR%\maintenance\UpdateInstaller_tmp.jar;%TDI_HOME_DIR%\jars\3rdparty\IBM\icu4j-51_1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-1.2-api-2.26.1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-api-2.26.1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-core-2.26.1.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
 set TDI_REPLACE_UI_PRG=com.ibm.di.UpdateInstaller.ReplaceUpdateInstallerJar
 "%TDI_JAVA_PROGRAM%" %LOG_4J% -cp "%TDI_UPDATE_CP%" "%TDI_REPLACE_UI_PRG%" "%TDI_HOME_DIR%" "%TDI_BACKUP_DIR%" %*
-set TDI_UPDATE_CP=%TDI_HOME_DIR%\maintenance\UpdateInstaller.jar;%TDI_HOME_DIR%\jars\3rdparty\IBM\icu4j-51_1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-1.2-api-2.25.4.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-api-2.25.4.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-core-2.25.4.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
+set TDI_UPDATE_CP=%TDI_HOME_DIR%\maintenance\UpdateInstaller.jar;%TDI_HOME_DIR%\jars\3rdparty\IBM\icu4j-51_1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-1.2-api-2.26.1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-api-2.26.1.jar;%TDI_HOME_DIR%\jars\3rdparty\others\log4j-core-2.26.1.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
 
 
 

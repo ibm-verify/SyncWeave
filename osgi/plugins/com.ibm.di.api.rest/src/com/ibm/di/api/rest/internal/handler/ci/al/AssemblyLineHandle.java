@@ -8,13 +8,13 @@ package com.ibm.di.api.rest.internal.handler.ci.al;
 import java.rmi.RemoteException;
 
 import com.ibm.di.web.common.atom.AtomText;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import com.ibm.di.api.DIException;
 import com.ibm.di.api.bind.ALHandle;

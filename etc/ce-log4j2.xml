@@ -3,8 +3,8 @@
   <Appenders>
     <RollingFile name="Default"
  append="true"
-        fileName="${env:TDI_SOLDIR:-${sys:user.home}}/logs/ibmditk.log"
- filePattern="${env:TDI_SOLDIR:-${sys:user.home}}/logs/ibmditk-%i.log">
+        fileName="${sys:TDI_SOLDIR:-${env:TDI_SOLDIR:-${sys:user.home}}}/logs/ibmditk.log"
+ filePattern="${sys:TDI_SOLDIR:-${env:TDI_SOLDIR:-${sys:user.home}}}/logs/ibmditk-%i.log">
       <PatternLayout pattern="%d{DEFAULT} %-5p [%c] - %m%n" />
       <Policies>
 	<OnStartupTriggeringPolicy minSize="1" />

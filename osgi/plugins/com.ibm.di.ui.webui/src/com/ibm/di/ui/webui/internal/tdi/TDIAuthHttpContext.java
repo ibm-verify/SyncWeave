@@ -17,9 +17,7 @@ import org.osgi.service.http.HttpContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.ibm.di.web.common.internal.auth.LocalApiAuthHttpContext;
-
-public class TDIAuthHttpContext extends LocalApiAuthHttpContext {
+public class TDIAuthHttpContext implements HttpContext {
 	
 	/**
 	 * Logger.
@@ -27,17 +25,29 @@ public class TDIAuthHttpContext extends LocalApiAuthHttpContext {
 	private static final Logger log = LoggerFactory.getLogger(TDIAuthHttpContext.class);
 	
 	/**
-	 * 
+	 *
 	 */
 	private boolean debug = Boolean.getBoolean("tdiservlet.debug");
-	
+
+	/**
+	 * The default HttpContext used for resource/MIME-type delegation.
+	 * Stored locally so that getResource() and getMimeType() can delegate
+	 * without relying on the super-class chain being fully resolved by javac.
+	 */
+	private final HttpContext localDefaultHttpContext;
+
 	public TDIAuthHttpContext(HttpContext defaultHttpContext, Dictionary<Object, Object> props) {
-		super(defaultHttpContext, props);
+		this.localDefaultHttpContext = defaultHttpContext;
 	}
 	
 	public void refresh(Map<String, String> props) {
 	}
-	
+
+	@Override
+	public String getMimeType(String name) {
+		return localDefaultHttpContext != null ? localDefaultHttpContext.getMimeType(name) : null;
+	}
+
 	/**
 	 * @return null
 	 */
@@ -46,7 +56,7 @@ public class TDIAuthHttpContext extends LocalApiAuthHttpContext {
 		if(name != null && name.indexOf("//") != -1) {
 			name = name.replaceAll("//", "/");
 		}
-		return super.getResource(name);
+		return localDefaultHttpContext != null ? localDefaultHttpContext.getResource(name) : null;
 	}
 
 	@Override

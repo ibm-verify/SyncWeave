@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ Minimal Axis2 configuration for Axis2 1.8.2
-  ~ This configuration excludes the local transport which was removed in 1.8.2
+  ~ Minimal Axis2 configuration for Axis2 2.0.2
+  ~ This configuration excludes the local transport which was removed in Axis2
   -->
 <axisconfig name="AxisJava2.0">
     
@@ -18,7 +18,7 @@
     <!-- ================================================= -->
     
     <!-- HTTP Transport Sender -->
-    <transportSender name="http" class="org.apache.axis2.transport.http.impl.httpclient4.HTTPClient4TransportSender">
+    <transportSender name="http" class="org.apache.axis2.transport.http.impl.httpclient5.HTTPClient5TransportSender">
         <parameter name="PROTOCOL">HTTP/1.1</parameter>
         <parameter name="Transfer-Encoding">chunked</parameter>
         <parameter name="SO_TIMEOUT">60000</parameter>
@@ -26,7 +26,7 @@
     </transportSender>
     
     <!-- HTTPS Transport Sender -->
-    <transportSender name="https" class="org.apache.axis2.transport.http.impl.httpclient4.HTTPClient4TransportSender">
+    <transportSender name="https" class="org.apache.axis2.transport.http.impl.httpclient5.HTTPClient5TransportSender">
         <parameter name="PROTOCOL">HTTP/1.1</parameter>
         <parameter name="Transfer-Encoding">chunked</parameter>
         <parameter name="SO_TIMEOUT">60000</parameter>

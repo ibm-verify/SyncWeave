@@ -147,9 +147,9 @@ public class FuncTestHttpClientContext extends HttpClientContext {
 	private static HttpRequestBase createHttpMethod(MockHttpServletRequest req) {
 		HttpRequestBase method = null;
 
-		if (javax.ws.rs.HttpMethod.GET.equals(req.getMethod())) {
+		if (jakarta.ws.rs.HttpMethod.GET.equals(req.getMethod())) {
 			method = new HttpGet(req.getRequestURI());
-		} else if (javax.ws.rs.HttpMethod.POST.equals(req.getMethod())) {
+		} else if (jakarta.ws.rs.HttpMethod.POST.equals(req.getMethod())) {
 			HttpPost post = new HttpPost(req.getRequestURI());
 			InputStreamEntity entity = new InputStreamEntity(req.getInputStream(), req.getContentLength());
 			if (req.getContentType() != null) {
@@ -157,7 +157,7 @@ public class FuncTestHttpClientContext extends HttpClientContext {
 			}
 			post.setEntity(entity);
 			method = post;
-		} else if (javax.ws.rs.HttpMethod.PUT.equals(req.getMethod())) {
+		} else if (jakarta.ws.rs.HttpMethod.PUT.equals(req.getMethod())) {
 			HttpPut put = new HttpPut(req.getRequestURI());
 			InputStreamEntity entity = new InputStreamEntity(req.getInputStream(), req.getContentLength());
 			if (req.getContentType() != null) {
@@ -165,9 +165,9 @@ public class FuncTestHttpClientContext extends HttpClientContext {
 			}
 			put.setEntity(entity);
 			method = put;
-		} else if (javax.ws.rs.HttpMethod.DELETE.equals(req.getMethod())) {
+		} else if (jakarta.ws.rs.HttpMethod.DELETE.equals(req.getMethod())) {
 			method = new HttpDelete(req.getRequestURI());
-		} else if (javax.ws.rs.HttpMethod.HEAD.equals(req.getMethod())) {
+		} else if (jakarta.ws.rs.HttpMethod.HEAD.equals(req.getMethod())) {
 			method = new HttpHead(req.getRequestURI());
 		} else {
 			throw new IllegalArgumentException("Unexpected HTTP Method!");

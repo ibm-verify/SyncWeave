@@ -16,7 +16,7 @@ import javax.jms.QueueConnection;
 import javax.jms.QueueReceiver;
 import javax.jms.QueueSession;
 import javax.jms.Session;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import com.ibm.di.api.DIException;
 import com.ibm.di.api.bind.BatchEvent;
@@ -113,7 +113,7 @@ public class QueueConsumer {
 				/* we have reached the batch cap */
 				channel.getBatchCap() == ms.size() || (
 				/* at least a single entry is found */
-				ms.size() > 1 && (
+				ms.size() >= 1 && (
 				/* we are not required to fill the batch in order to return */
 				!channel.isFillBatch() ||
 				/* user want as much as we have */

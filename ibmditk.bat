@@ -36,9 +36,9 @@ rem Always add the Solution Directory libs dir to the path
 set PATH=%TDI_SOLDIR%\libs;%PATH%
 
 if .%TDI_SHUTDOWN%==.true (
-   "%TDI_HOME_DIR%\ce\eclipsece\miadmin" -tdishutdown -noSplash %* -vm "%TDI_JAVAW_PROGRAM%" -vmargs -Dcom.ibm.di.loader.IDILoader.path="%TDI_HOME_DIR%"    
+   "%TDI_HOME_DIR%\ce\eclipsece\miadmin" -tdishutdown -noSplash %* -vm "%TDI_JAVAW_PROGRAM%" -vmargs -Dcom.ibm.di.loader.IDILoader.path="%TDI_HOME_DIR%" -DTDI_SOLDIR="%TDI_SOLDIR%"
 ) else (
-   start /B "Security Verify Directory Integrator" "%TDI_HOME_DIR%\ce\eclipsece\miadmin" %* -vm "%TDI_JAVAW_PROGRAM%" -vmargs -Dcom.ibm.di.loader.IDILoader.path="%TDI_HOME_DIR%" 
+   start /B "Security Verify Directory Integrator" "%TDI_HOME_DIR%\ce\eclipsece\miadmin" %* -vm "%TDI_JAVAW_PROGRAM%" -vmargs -Dcom.ibm.di.loader.IDILoader.path="%TDI_HOME_DIR%" -DTDI_SOLDIR="%TDI_SOLDIR%"
 )
 
 endlocal

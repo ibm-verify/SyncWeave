@@ -5,7 +5,7 @@
  */
 package com.ibm.di.web.common.internal.atom;
 
-import javax.xml.bind.annotation.XmlValue;
+import jakarta.xml.bind.annotation.XmlValue;
 
 import org.apache.wink.common.model.atom.AtomText;
 

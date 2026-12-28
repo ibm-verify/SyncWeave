@@ -25,7 +25,7 @@ set PATH=%TDI_JAVA_BIN_DIR%;%TDI_LIB_DIR%
 set COMMON_JARS_PATH=%TDI_HOME_DIR%\jars\common
 set THRD_IBM_JAR_PATH=%TDI_HOME_DIR%\jars\3rdparty\IBM
 set THRD_OTHERS_JAR_PATH=%TDI_HOME_DIR%\jars\3rdparty\others
-set JAR_FILES=%COMMON_JARS_PATH%\miggbl.jar;%COMMON_JARS_PATH%\miconfig.jar;%COMMON_JARS_PATH%\miserver.jar;%COMMON_JARS_PATH%\mmconfig.jar;%THRD_OTHERS_JAR_PATH%\log4j-1.2-api-2.25.4.jar;%THRD_OTHERS_JAR_PATH%\log4j-api-2.25.4.jar;%THRD_OTHERS_JAR_PATH%\log4j-core-2.25.4.jar;%THRD_IBM_JAR_PATH%\icu4j-51_1.jar;%THRD_IBM_JAR_PATH%\ITLMToolkit.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
+set JAR_FILES=%COMMON_JARS_PATH%\miggbl.jar;%COMMON_JARS_PATH%\miconfig.jar;%COMMON_JARS_PATH%\miserver.jar;%COMMON_JARS_PATH%\mmconfig.jar;%THRD_OTHERS_JAR_PATH%\log4j-1.2-api-2.26.1.jar;%THRD_OTHERS_JAR_PATH%\log4j-api-2.26.1.jar;%THRD_OTHERS_JAR_PATH%\log4j-core-2.26.1.jar;%THRD_IBM_JAR_PATH%\icu4j-51_1.jar;%THRD_IBM_JAR_PATH%\ITLMToolkit.jar;%TDI_HOME_DIR%\jars\common\tdiresource.jar
 
 rem Get solution directory parameter (overrides TDI_SOLDIR)
 :checksol

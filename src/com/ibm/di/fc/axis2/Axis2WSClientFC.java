@@ -40,7 +40,7 @@ import org.apache.axis2.description.AxisService;
 import org.apache.axis2.description.WSDL2Constants;
 import org.apache.axis2.transport.http.HTTPTransportUtils;
 import org.apache.axis2.transport.http.HttpTransportProperties;
-import org.apache.axis2.transport.http.impl.httpclient4.HttpTransportPropertiesImpl;
+import org.apache.axis2.transport.http.impl.httpclient5.HttpTransportPropertiesImpl;
 import org.apache.axis2.wsdl.WSDLConstants;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
@@ -272,6 +272,11 @@ public class Axis2WSClientFC extends Function {
 			options.setProperty(
 					"AUTHENTICATE",
 					basicAuthentication);
+			// Also send the Authorization header preemptively
+			String authString = username + ":" + (password != null ? password : "");
+			String encodedAuth = java.util.Base64.getEncoder().encodeToString(
+					authString.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			options.setProperty("Authorization", "Basic " + encodedAuth);
 			if (getDebug()) {
 				logmsg(resHash.getString(
 						"Axis2.WS.FC.Using.HTTP.Basic.Authentication.Header",
@@ -302,7 +307,7 @@ public class Axis2WSClientFC extends Function {
 				new org.apache.axis2.description.TransportOutDescription(
 						org.apache.axis2.Constants.TRANSPORT_HTTP);
 		httpOut.setSender(
-				new org.apache.axis2.transport.http.impl.httpclient4.HTTPClient4TransportSender());
+				new org.apache.axis2.transport.http.impl.httpclient5.HTTPClient5TransportSender());
 		axisConfig.addTransportOut(httpOut);
 
 		// Register HTTPS transport sender (reuses the same sender class)
@@ -310,7 +315,7 @@ public class Axis2WSClientFC extends Function {
 				new org.apache.axis2.description.TransportOutDescription(
 						org.apache.axis2.Constants.TRANSPORT_HTTPS);
 		httpsOut.setSender(
-				new org.apache.axis2.transport.http.impl.httpclient4.HTTPClient4TransportSender());
+				new org.apache.axis2.transport.http.impl.httpclient5.HTTPClient5TransportSender());
 		axisConfig.addTransportOut(httpsOut);
 
 		return axisConfig;
